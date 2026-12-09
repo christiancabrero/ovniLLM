@@ -22,6 +22,7 @@ import com.fold4llm.app.nativebridge.NativeEngine
 
 class InferenceService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
+    private var hasMicForeground: Boolean = false
     private val appLargeIcon: Bitmap? by lazy {
         runCatching {
             val d = ContextCompat.getDrawable(this, R.mipmap.ic_launcher) ?: return@runCatching null
@@ -44,31 +45,44 @@ class InferenceService : Service() {
                 return START_NOT_STICKY
             }
             ACTION_FINISH -> {
+                hasMicForeground = false
                 releaseWakeLock()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return START_NOT_STICKY
             }
             else -> {
-                val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Inferencia local activa"
-                val detail = intent?.getStringExtra(EXTRA_DETAIL) ?: "Ejecutando modelo en dispositivo"
+                val title = intent?.getStringExtra(EXTRA_TITLE) ?: "ovniLLM activo"
+                val detail = intent?.getStringExtra(EXTRA_DETAIL) ?: "Listo para voz reloj/móvil en segundo plano"
                 val holdWakeLock = intent?.getBooleanExtra(EXTRA_WAKELOCK, true) ?: true
                 if (holdWakeLock) acquireWakeLock() else releaseWakeLock()
                 val notif = buildNotification(title, detail)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    val hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-                    val hasBt = ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
-                    var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-                    if (hasMic) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-                    if (hasBt) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
-                    runCatching { startForeground(NOTIF_ID, notif, types) }
-                        .onFailure {
-                            runCatching { startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) }
+                    if (hasMicForeground) {
+                        // NEVER downgrade an active MICROPHONE FGS from background! Just update the notification.
+                        val nm = getSystemService(android.app.NotificationManager::class.java)
+                        nm?.notify(NOTIF_ID, notif)
+                    } else {
+                        val hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                        val micTypes = if (hasMic) {
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                        } else {
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
                         }
+                        val promoted = runCatching {
+                            startForeground(NOTIF_ID, notif, micTypes)
+                            hasMic
+                        }.getOrElse {
+                            runCatching { startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) }
+                            false
+                        }
+                        if (promoted) hasMicForeground = true
+                    }
                 } else {
                     startForeground(NOTIF_ID, notif)
+                    hasMicForeground = true
                 }
-                return START_NOT_STICKY
+                return START_STICKY
             }
         }
     }

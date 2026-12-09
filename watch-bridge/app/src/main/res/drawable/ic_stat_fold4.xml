@@ -1,35 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Flat monochrome white Hexagon NPU + MoE router icon (proper 2-arc closed circles) -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2.0"
-        android:strokeLineJoin="round"
-        android:pathData="M12,2.2 L20.5,7.1 L20.5,16.9 L12,21.8 L3.5,16.9 L3.5,7.1 Z" />
+        android:fillColor="#99FFFFFF"
+        android:pathData="M9.5,14 L14.5,14 L18,22 L6,22 Z" />
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.6"
-        android:strokeLineCap="round"
-        android:pathData="M12,12 L12,6.4 M12,12 L16.8,14.8 M12,12 L7.2,14.8" />
-    <!-- Central hub -->
+        android:fillColor="#FFFFFF"
+        android:pathData="M8.5,9.5 C8.5,6.6 10.1,5.2 12,5.2 C13.9,5.2 15.5,6.6 15.5,9.5 Z" />
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M12,9.7 a2.3,2.3 0 1,0 0,4.6 a2.3,2.3 0 1,0 0,-4.6 Z" />
-    <!-- Top active expert node -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M12,4.7 a1.7,1.7 0 1,0 0,3.4 a1.7,1.7 0 1,0 0,-3.4 Z" />
-    <!-- Bottom-right active expert node -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M16.8,13.1 a1.7,1.7 0 1,0 0,3.4 a1.7,1.7 0 1,0 0,-3.4 Z" />
-    <!-- Bottom-left active expert node -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M7.2,13.1 a1.7,1.7 0 1,0 0,3.4 a1.7,1.7 0 1,0 0,-3.4 Z" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M3,11.8 C3,9.8 7,9 12,9 C17,9 21,9.8 21,11.8 C21,13.6 17,14.5 12,14.5 C7,14.5 3,13.6 3,11.8 Z" />
 </vector>

@@ -283,9 +283,9 @@ class WatchBtRecorder(private val context: Context) {
         }
         Log.i(TAG, "consumeRecordedFloatPcm: samples=${shorts.size}, peak=$peak")
         // Reject dead silence so whisper.cpp never hallucinates "y" on empty buffers
-        if (peak < 0.010f) return null
-        if (peak in 0.010f..0.25f) {
-            val gain = (0.6f / peak).coerceAtMost(3.5f)
+        if (peak < 0.008f) return null
+        if (peak in 0.008f..0.45f) {
+            val gain = (0.75f / peak).coerceAtMost(8.0f)
             for (i in out.indices) out[i] = (out[i] * gain).coerceIn(-1f, 1f)
         }
         return out

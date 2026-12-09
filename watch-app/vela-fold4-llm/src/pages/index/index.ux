@@ -22,9 +22,12 @@
           </div>
         </div>
 
-        <!-- Horizontally scrollable full-text tab bar -->
+        <!-- Horizontally scrollable full-text tab bar (Reloj 1st, Notificaciones 2nd, LLM 3rd) -->
         <scroll class="nav-scroll" scroll-x="true">
           <div class="nav-strip">
+            <div class="nav-pill" style="background-color: {{ tab === 'sys' ? '#0EA5E9' : '#162230' }}" onclick="setTab('sys')">
+              <text class="nav-txt">Reloj</text>
+            </div>
             <div class="nav-pill" style="background-color: {{ tab === 'notifs' ? '#10B981' : '#162230' }}" onclick="setTab('notifs')">
               <text class="nav-txt">Notificaciones</text>
             </div>
@@ -49,9 +52,6 @@
             <div class="nav-pill" style="background-color: {{ tab === 'bt' ? '#10B981' : '#162230' }}" onclick="setTab('bt')">
               <text class="nav-txt">Bluetooth</text>
             </div>
-            <div class="nav-pill" style="background-color: {{ tab === 'sys' ? '#0EA5E9' : '#162230' }}" onclick="setTab('sys')">
-              <text class="nav-txt">Reloj</text>
-            </div>
           </div>
         </scroll>
 
@@ -71,15 +71,18 @@
           </div>
         </div>
 
-        <!-- TAB 2: LLM (Preguntar [Voz reloj / Voz movil / Teclado / Respuesta] + Configurar [Modelos]) -->
+        <!-- TAB 3: LLM (Preguntar | Configurar | Respuesta [color por estado]) -->
         <div class="panel" if="{{ tab === 'voz' }}">
-          <!-- Level 1 sub-tabs: Preguntar | Configurar -->
+          <!-- Level 1 sub-tabs: Preguntar | Configurar | Respuesta -->
           <div class="seg-row">
-            <div class="seg-btn" style="background-color: {{ llmMode === 'ask' ? '#0EA5E9' : '#162230' }}" onclick="setLlmMode('ask')">
+            <div class="seg-btn-3" style="background-color: {{ llmMode === 'ask' ? '#0EA5E9' : '#162230' }}" onclick="setLlmMode('ask')">
               <text class="seg-txt">Preguntar</text>
             </div>
-            <div class="seg-btn" style="background-color: {{ llmMode === 'cfg' ? '#10B981' : '#162230' }}" onclick="setLlmMode('cfg')">
+            <div class="seg-btn-3" style="background-color: {{ llmMode === 'cfg' ? '#0EA5E9' : '#162230' }}" onclick="setLlmMode('cfg')">
               <text class="seg-txt">Configurar</text>
+            </div>
+            <div class="seg-btn-3" style="background-color: {{ respPillColor }}" onclick="setLlmMode('resp')">
+              <text class="seg-txt">Respuesta</text>
             </div>
           </div>
 
@@ -95,9 +98,6 @@
                 </div>
                 <div class="sub-pill" style="background-color: {{ llmSub === 'text' ? '#10B981' : '#162230' }}" onclick="setLlmSub('text')">
                   <text class="sub-pill-txt">Teclado</text>
-                </div>
-                <div class="sub-pill" style="background-color: {{ llmSub === 'resp' ? '#8B5CF6' : '#162230' }}" onclick="setLlmSub('resp')">
-                  <text class="sub-pill-txt">Respuesta</text>
                 </div>
               </div>
             </scroll>
@@ -185,18 +185,18 @@
               </div>
               <text class="meta" if="{{ metaText }}">{{ metaText }}</text>
             </div>
+          </div>
 
-            <!-- RESPUESTA SEPARADA -->
-            <div class="panel" if="{{ llmSub === 'resp' }}">
-              <div class="card">
-                <div class="img-hdr">
-                  <text class="sub-lbl">Respuesta LLM</text>
-                  <text class="file-del" onclick="clearVoiceChat">Limpiar</text>
-                </div>
-                <text class="transcript" if="{{ transcript }}">Tu: {{ transcript }}</text>
-                <text class="body-txt">{{ answerText }}</text>
-                <text class="meta" if="{{ metaText }}">{{ metaText }}</text>
+          <!-- RESPUESTA (Top-level sub-tab inside LLM) -->
+          <div class="panel" if="{{ llmMode === 'resp' }}">
+            <div class="card">
+              <div class="img-hdr">
+                <text class="sub-lbl">Respuesta LLM</text>
+                <text class="file-del" onclick="clearVoiceChat">Limpiar</text>
               </div>
+              <text class="transcript" if="{{ transcript }}">Tu: {{ transcript }}</text>
+              <text class="body-txt">{{ answerText }}</text>
+              <text class="meta" if="{{ metaText }}">{{ metaText }}</text>
             </div>
           </div>
 
@@ -533,10 +533,12 @@ function b64ToBytes(b64) {
 
 export default {
   private: {
-    tab: 'notifs',
+    tab: 'sys',
     lang: 'es',
     llmMode: 'ask',
     llmSub: 'watch',
+    respState: 'idle',
+    respPillColor: '#162230',
     upSub: 'mon',
     typedPrompt: '',
     inputFocused: true,
@@ -640,8 +642,26 @@ export default {
     if (t === 'voz' && this.llmMode === 'cfg') this.requestModelsList();
   },
 
+  updateRespPill() {
+    if (this.respState === 'busy') {
+      this.respPillColor = '#F59E0B';
+    } else if (this.respState === 'ready') {
+      this.respPillColor = '#10B981';
+    } else if (this.respState === 'error') {
+      this.respPillColor = '#F43F5E';
+    } else if (this.llmMode === 'resp') {
+      this.respPillColor = '#8B5CF6';
+    } else {
+      this.respPillColor = '#162230';
+    }
+  },
+
   setLlmMode(m) {
     this.llmMode = m;
+    if (m === 'resp' && this.respState === 'ready') {
+      this.respState = 'idle';
+    }
+    this.updateRespPill();
     vibrator.vibrate({ mode: 'short' });
     if (m === 'cfg') this.requestModelsList();
   },
@@ -736,7 +756,9 @@ export default {
     this.transcript = txt;
     this.answerText = 'Generando respuesta...';
     this.metaText = 'Enviando texto a ovniLLM...';
-    this.llmSub = 'resp';
+    this.respState = 'busy';
+    this.llmMode = 'resp';
+    this.updateRespPill();
     vibrator.vibrate({ mode: 'short' });
     this.sendJson({ type: 'prompt', id: String(Date.now()), text: txt, reply: 'TEXT' }, () => {
       this.typedPrompt = '';
@@ -1149,6 +1171,10 @@ export default {
         : st === 'thinking' ? 'Pensando...'
         : st === 'speaking' ? 'Hablando...'
         : 'Conectado';
+      if (st === 'transcribing' || st === 'thinking') {
+        this.respState = 'busy';
+        this.updateRespPill();
+      }
       if (msg.detail) {
         this.metaText = msg.detail;
         if (this.llmMode === 'cfg') this.modelStatus = msg.detail;
@@ -1156,14 +1182,16 @@ export default {
     } else if (msg.type === 'transcript') {
       this.transcript = msg.text || '';
       this.answerText = 'Generando respuesta...';
-      this.llmMode = 'ask';
-      this.llmSub = 'resp';
+      this.respState = 'busy';
+      this.llmMode = 'resp';
+      this.updateRespPill();
     } else if (msg.type === 'done') {
       this.answerText = msg.text || this.answerText;
       this.metaText = '100% local';
       this.tab = 'voz';
-      this.llmMode = 'ask';
-      this.llmSub = 'resp';
+      this.llmMode = 'resp';
+      this.respState = (msg.text && String(msg.text).indexOf('Error') === 0) ? 'error' : 'ready';
+      this.updateRespPill();
       this.saveState();
       vibrator.vibrate({ mode: 'short' });
     } else if (msg.type === 'translation_result') {
@@ -1247,7 +1275,9 @@ export default {
     if (!this.hasRecording || this.sendingAudio) return;
     this.sendingAudio = true;
     this.metaText = 'Whisper transcribiendo...';
-    this.llmSub = 'resp';
+    this.respState = 'busy';
+    this.llmMode = 'resp';
+    this.updateRespPill();
     this.sendJson({ type: 'bt_rec_send', id: String(Date.now()), reply: 'BOTH' }, () => {
       this.hasRecording = false;
       this.sendingAudio = false;
@@ -1497,6 +1527,14 @@ export default {
 
 .seg-btn {
   width: 196px;
+  height: 44px;
+  border-radius: 16px;
+  justify-content: center;
+  align-items: center;
+}
+
+.seg-btn-3 {
+  width: 130px;
   height: 44px;
   border-radius: 16px;
   justify-content: center;
