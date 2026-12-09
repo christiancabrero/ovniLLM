@@ -131,7 +131,6 @@ class InferenceService : Service() {
         val callActive = com.fold4llm.app.watch.WatchVoiceCallService.state.value.active
         return NotificationCompat.Builder(this, Fold4LlmApp.CHANNEL_INFERENCE)
             .setSmallIcon(R.drawable.ic_stat_fold4_png)
-            .setLargeIcon(appLargeIcon)
             .setColor(0xFF38BDF8.toInt())
             .setContentTitle(title)
             .setContentText(detail)

@@ -204,7 +204,6 @@ class ModelDownloadService : Service() {
         )
         return NotificationCompat.Builder(this, Fold4LlmApp.CHANNEL_DOWNLOAD)
             .setSmallIcon(R.drawable.ic_stat_fold4_png)
-            .setLargeIcon(appLargeIcon)
             .setColor(0xFF38BDF8.toInt())
             .setContentTitle(title)
             .setProgress(max, progress, max <= 0)
@@ -221,7 +220,6 @@ class ModelDownloadService : Service() {
         val nm = getSystemService(NotificationManager::class.java) ?: return
         val n = NotificationCompat.Builder(this, Fold4LlmApp.CHANNEL_WATCH)
             .setSmallIcon(R.drawable.ic_stat_fold4_png)
-            .setLargeIcon(appLargeIcon)
             .setColor(0xFF10B981.toInt())
             .setContentTitle(title)
             .setContentText(body)

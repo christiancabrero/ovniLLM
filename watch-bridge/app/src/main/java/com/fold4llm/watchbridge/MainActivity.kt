@@ -169,7 +169,7 @@ private fun WatchBridgeScreen() {
     var selectedAddr by remember { mutableStateOf(saved.first) }
     var selectedName by remember { mutableStateOf(saved.second) }
     var authKey by remember { mutableStateOf(saved.third) }
-    var testText by remember { mutableStateOf("Hola desde Fold4 Watch Bridge") }
+    var testText by remember { mutableStateOf("Hola desde ovniBridge") }
     var paired by remember { mutableStateOf(loadPairedDevices(ctx)) }
     var activeTab by remember { mutableIntStateOf(0) } // 0=Conexión, 1=Apps, 2=Esferas, 3=Archivos
     var selectedRawFile by remember { mutableStateOf<ParsedWatchFile?>(null) }
@@ -582,14 +582,14 @@ private fun WatchBridgeScreen() {
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp)
                         ) {
-                            Text("Abrir Fold4 en reloj", color = AccentEmerald, fontSize = 12.sp)
+                            Text("Abrir ovniAPP en reloj", color = AccentEmerald, fontSize = 12.sp)
                         }
                         OutlinedButton(
                             onClick = {
                                 val ping = JSONObject()
                                     .put("type", "status")
                                     .put("state", "ready")
-                                    .put("detail", "Conectado por Fold4 Watch Bridge")
+                                    .put("detail", "Conectado por ovniBridge")
                                     .toString()
                                 client.sendInterconnectMessage(BridgeApp.LLM_PACKAGE, ping)
                             },

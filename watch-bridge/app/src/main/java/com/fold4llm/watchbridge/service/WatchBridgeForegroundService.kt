@@ -61,7 +61,7 @@ class WatchBridgeForegroundService : Service() {
         return NotificationCompat.Builder(this, BridgeApp.CHANNEL_BRIDGE)
             .setSmallIcon(R.drawable.ic_stat_fold4_png)
             .setColor(0xFF38BDF8.toInt())
-            .setContentTitle("Fold4 Watch Bridge")
+            .setContentTitle("ovniBridge")
             .setContentText(detail)
             .setOngoing(true)
             .setSilent(true)

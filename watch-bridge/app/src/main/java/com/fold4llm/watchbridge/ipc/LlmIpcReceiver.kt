@@ -11,7 +11,7 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Receives outbound JSON payloads from Fold4 MoE LLM (com.fold4llm.app) and pushes
+ * Receives outbound JSON payloads from ovniLLM (com.fold4llm.app) and pushes
  * them straight over Xiaomi Vela @system.interconnect (CMD 20, 8) to the Redmi Watch 6.
  * Also supports local ADB automation intents for testing & RPK installation.
  */
@@ -68,8 +68,8 @@ class LlmIpcReceiver : BroadcastReceiver() {
                     "test_notif" -> {
                         BridgeApp.instance.velaClient.sendWatchNotification(
                             packageName = BridgeApp.LLM_PACKAGE,
-                            appName = "Fold4 MoE LLM",
-                            title = "VelaBridge conectado",
+                            appName = "ovniLLM",
+                            title = "ovniBridge conectado",
                             body = "Notificaciones nativas y conexión estable activas."
                         )
                     }
