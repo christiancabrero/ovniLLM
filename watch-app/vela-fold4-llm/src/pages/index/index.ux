@@ -576,10 +576,10 @@ export default {
     clockTimer: null,
     sysTime: '--:--:--',
     sysDate: '',
-    sysBattery: 'Consultando...',
+    sysBattery: 'En enlace BT',
     sysModel: 'Vela Smartwatch',
-    sysVersion: 'ovniAPP v1.0.6',
-    sysWatchDisk: 'Consultando...',
+    sysVersion: 'ovniAPP v1.0.7',
+    sysWatchDisk: 'Vela internal://',
     sysStorage: '0 archivos',
     sysRam: '432x514 · Vela',
     answerTruncated: false,
@@ -874,7 +874,6 @@ export default {
 
   refreshSystemInfo() {
     this.updateClockText();
-    this.sendJson({ type: 'sys_info_req', id: String(Date.now()) });
     try {
       const req = typeof global !== 'undefined' && global.$app_require$ ? global.$app_require$ : null;
       if (req) {
@@ -887,23 +886,10 @@ export default {
               const m = info.model || 'Vela Watch';
               this.sysModel = `${b} ${m}`.trim();
               const os = info.osVersionName || info.platformVersionName || 'Vela';
-              this.sysVersion = `${os} · ovniAPP v1.0.6`;
+              this.sysVersion = `${os} · ovniAPP v1.0.7`;
               const w = info.screenWidth || 432;
               const h = info.screenHeight || 514;
               this.sysRam = `${w}x${h} · Vela`;
-            }
-          });
-        }
-        if (devMod && typeof devMod.getTotalStorage === 'function' && typeof devMod.getAvailableStorage === 'function') {
-          devMod.getTotalStorage({
-            success: (tot) => {
-              devMod.getAvailableStorage({
-                success: (avail) => {
-                  const tMb = Math.round(((tot && tot.totalStorage) || 0) / 1048576);
-                  const aMb = Math.round(((avail && avail.availableStorage) || 0) / 1048576);
-                  if (tMb > 0) this.sysWatchDisk = `${aMb} / ${tMb} MB libres`;
-                }
-              });
             }
           });
         }
@@ -1058,6 +1044,7 @@ export default {
         if (this.reconnTimer) clearInterval(this.reconnTimer);
         this.btDetail = 'Enlace activo con Android';
         this.btDevices = [{ name: 'Android ovniBridge', role: 'ovniBridge Conectado', active: true }];
+        setTimeout(() => { this.sendJson({ type: 'sys_info_req', id: String(Date.now()) }); }, 1200);
       };
       this.conn.onclose = () => {
         this.statusText = 'Desconectado';
