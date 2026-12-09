@@ -96,6 +96,15 @@ private data class PairedBt(val name: String, val address: String, val isWatch: 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setTaskDescription(
+                android.app.ActivityManager.TaskDescription.Builder()
+                    .setLabel("ovniBridge")
+                    .setIcon(R.mipmap.ic_launcher)
+                    .setPrimaryColor(0xFF0B1220.toInt())
+                    .build()
+            )
+        }
         enableEdgeToEdge()
         setContent {
             MaterialTheme(

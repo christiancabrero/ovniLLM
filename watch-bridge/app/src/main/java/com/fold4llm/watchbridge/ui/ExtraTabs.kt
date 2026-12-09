@@ -374,6 +374,27 @@ fun UptimeTab() {
             Text("Añadir servicio a monitorizar", fontWeight = FontWeight.Bold)
         }
 
+        var chartRange by remember { mutableStateOf("24") } // "24", "1M", "1Y"
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("24" to "Últimos (24)", "1M" to "Historial 1 Mes", "1Y" to "Historial 1 Año (meses)").forEach { (k, lbl) ->
+                val sel = chartRange == k
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (sel) AccentEmerald.copy(alpha = 0.2f) else BgObsidian)
+                        .border(1.dp, if (sel) AccentEmerald else CardBorder, RoundedCornerShape(8.dp))
+                        .clickable { chartRange = k }
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                ) {
+                    Text(lbl, color = if (sel) AccentEmerald else TextMuted, fontSize = 11.sp)
+                }
+            }
+        }
+
+        val fullFmt = remember { java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss", java.util.Locale.getDefault()) }
+        val shortFmt = remember { java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault()) }
+        val dayFmt = remember { java.text.SimpleDateFormat("dd/MM", java.util.Locale.getDefault()) }
+
         targets.forEach { t ->
             val last = t.lastPoint
             val statusColor = when {
@@ -414,38 +435,80 @@ fun UptimeTab() {
                     }
                 }
                 Text(t.url, color = TextMuted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                Text(
+                    text = if (last == null) {
+                        "Último ping: sin ejecutar todavía"
+                    } else {
+                        "Último ping: ${fullFmt.format(java.util.Date(last.ts))} · HTTP ${last.code} · ${last.latencyMs}ms"
+                    },
+                    color = AccentCyan,
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace
+                )
 
-                // Live Uptime & Latency Bar Chart
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(34.dp)
-                ) {
-                    val slots = 24
-                    val gap = 3.dp.toPx()
-                    val barW = ((size.width - gap * (slots - 1)) / slots).coerceAtLeast(2f)
-                    val maxLat = (t.history.maxOfOrNull { it.latencyMs } ?: 300).coerceAtLeast(100)
-                    val offset = slots - t.history.size
-                    for (i in 0 until slots) {
-                        val x = i * (barW + gap)
-                        val pt = if (i >= offset) t.history[i - offset] else null
-                        if (pt == null) {
-                            drawRoundRect(
-                                color = CardBorder,
-                                topLeft = Offset(x, size.height - 6f),
-                                size = Size(barW, 6f),
-                                cornerRadius = CornerRadius(3f, 3f)
-                            )
-                        } else {
-                            val hFrac = if (pt.up) (pt.latencyMs.toFloat() / maxLat).coerceIn(0.28f, 1f) else 1f
-                            val bh = size.height * hFrac
-                            drawRoundRect(
-                                color = if (pt.up) AccentEmerald else AccentRed,
-                                topLeft = Offset(x, size.height - bh),
-                                size = Size(barW, bh),
-                                cornerRadius = CornerRadius(3f, 3f)
-                            )
+                // Live Uptime & Latency Bar Chart (24 pings / 1 Month / 1 Year by month)
+                if (chartRange == "1Y") {
+                    val months = t.monthly.takeLast(12)
+                    Canvas(modifier = Modifier.fillMaxWidth().height(38.dp)) {
+                        val slots = 12
+                        val gap = 4.dp.toPx()
+                        val barW = ((size.width - gap * (slots - 1)) / slots).coerceAtLeast(4f)
+                        val offset = slots - months.size
+                        for (i in 0 until slots) {
+                            val x = i * (barW + gap)
+                            val m = if (i >= offset) months[i - offset] else null
+                            if (m == null) {
+                                drawRoundRect(color = CardBorder, topLeft = Offset(x, size.height - 6f), size = Size(barW, 6f), cornerRadius = CornerRadius(3f, 3f))
+                            } else {
+                                val bh = size.height * (m.uptimePercent / 100f).coerceIn(0.2f, 1f)
+                                drawRoundRect(
+                                    color = if (m.uptimePercent >= 95) AccentEmerald else if (m.uptimePercent >= 80) AccentAmber else AccentRed,
+                                    topLeft = Offset(x, size.height - bh),
+                                    size = Size(barW, bh),
+                                    cornerRadius = CornerRadius(3f, 3f)
+                                )
+                            }
                         }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        val firstM = months.firstOrNull()?.ym ?: "—"
+                        val lastM = months.lastOrNull()?.let { "${it.ym} (${it.uptimePercent}% · ${it.totalCount} pings)" } ?: "—"
+                        Text(firstM, color = TextMuted, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
+                        Text(lastM, color = TextMuted, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
+                    }
+                } else {
+                    val pts = if (chartRange == "1M") t.history.takeLast(30) else t.history.takeLast(24)
+                    val slots = if (chartRange == "1M") 30 else 24
+                    Canvas(modifier = Modifier.fillMaxWidth().height(38.dp)) {
+                        val gap = 3.dp.toPx()
+                        val barW = ((size.width - gap * (slots - 1)) / slots).coerceAtLeast(2f)
+                        val maxLat = (pts.maxOfOrNull { it.latencyMs } ?: 300).coerceAtLeast(100)
+                        val offset = slots - pts.size
+                        for (i in 0 until slots) {
+                            val x = i * (barW + gap)
+                            val pt = if (i >= offset) pts[i - offset] else null
+                            if (pt == null) {
+                                drawRoundRect(color = CardBorder, topLeft = Offset(x, size.height - 6f), size = Size(barW, 6f), cornerRadius = CornerRadius(3f, 3f))
+                            } else {
+                                val hFrac = if (pt.up) (pt.latencyMs.toFloat() / maxLat).coerceIn(0.28f, 1f) else 1f
+                                val bh = size.height * hFrac
+                                drawRoundRect(
+                                    color = if (pt.up) AccentEmerald else AccentRed,
+                                    topLeft = Offset(x, size.height - bh),
+                                    size = Size(barW, bh),
+                                    cornerRadius = CornerRadius(3f, 3f)
+                                )
+                            }
+                        }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        val fmt = if (chartRange == "1M") dayFmt else shortFmt
+                        val startLbl = pts.firstOrNull()?.let { fmt.format(java.util.Date(it.ts)) } ?: "—"
+                        val midLbl = if (pts.size >= 3) fmt.format(java.util.Date(pts[pts.size / 2].ts)) else ""
+                        val endLbl = pts.lastOrNull()?.let { fmt.format(java.util.Date(it.ts)) } ?: "—"
+                        Text(startLbl, color = TextMuted, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
+                        if (midLbl.isNotBlank()) Text(midLbl, color = TextMuted, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
+                        Text(endLbl, color = TextMuted, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
                     }
                 }
             }

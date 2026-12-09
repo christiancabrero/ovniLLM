@@ -17,6 +17,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 data class PingPoint(
     val up: Boolean,
@@ -25,12 +28,23 @@ data class PingPoint(
     val ts: Long
 )
 
+data class MonthlyBucket(
+    val ym: String,       // "yyyy-MM"
+    val upCount: Int,
+    val totalCount: Int,
+    val avgMs: Int
+) {
+    val uptimePercent: Int
+        get() = if (totalCount <= 0) 100 else ((upCount * 100) / totalCount)
+}
+
 data class UptimeTarget(
     val id: String,
     val name: String,
     val url: String,
     val enabled: Boolean = true,
-    val history: List<PingPoint> = emptyList()
+    val history: List<PingPoint> = emptyList(),
+    val monthly: List<MonthlyBucket> = emptyList()
 ) {
     val lastPoint: PingPoint? get() = history.lastOrNull()
     val uptimePercent: Int
@@ -39,8 +53,8 @@ data class UptimeTarget(
 
 /**
  * Built-in Uptime Robot monitor: periodically pings HTTP/HTTPS targets,
- * stores rolling latency/status history for visual charts, and pushes
- * instant DOWN/UP alerts to the Redmi Watch 6.
+ * persists rolling 1-month detailed pings (truncated to last 240 pts) +
+ * 1-year monthly rollup buckets (12 months), and pushes DOWN/UP alerts to ovniAPP.
  */
 class UptimeMonitor(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -70,15 +84,48 @@ class UptimeMonitor(private val context: Context) {
             )
             saveTargets()
         } else {
+            val cutoff30d = System.currentTimeMillis() - THIRTY_DAYS_MS
             val list = runCatching {
                 val arr = JSONArray(raw)
                 (0 until arr.length()).map { i ->
                     val o = arr.getJSONObject(i)
+                    val histArr = o.optJSONArray("history")
+                    val hist = if (histArr != null) {
+                        (0 until histArr.length()).mapNotNull { j ->
+                            val p = histArr.optJSONObject(j) ?: return@mapNotNull null
+                            val ts = p.optLong("ts", 0L)
+                            if (ts < cutoff30d) return@mapNotNull null
+                            PingPoint(
+                                up = p.optBoolean("up", true),
+                                latencyMs = p.optInt("ms", 0),
+                                code = p.optInt("code", 0),
+                                ts = ts
+                            )
+                        }.takeLast(MAX_HISTORY_POINTS)
+                    } else emptyList()
+
+                    val monArr = o.optJSONArray("monthly")
+                    val mon = if (monArr != null) {
+                        (0 until monArr.length()).mapNotNull { j ->
+                            val m = monArr.optJSONObject(j) ?: return@mapNotNull null
+                            val ym = m.optString("ym", "")
+                            if (ym.isBlank()) return@mapNotNull null
+                            MonthlyBucket(
+                                ym = ym,
+                                upCount = m.optInt("up", 0),
+                                totalCount = m.optInt("tot", 0),
+                                avgMs = m.optInt("ms", 0)
+                            )
+                        }.takeLast(12)
+                    } else emptyList()
+
                     UptimeTarget(
                         id = o.optString("id", i.toString()),
                         name = o.optString("name", "Servicio"),
                         url = o.optString("url", ""),
-                        enabled = o.optBoolean("enabled", true)
+                        enabled = o.optBoolean("enabled", true),
+                        history = hist,
+                        monthly = mon
                     )
                 }.filter { it.url.isNotBlank() }
             }.getOrDefault(emptyList())
@@ -89,12 +136,34 @@ class UptimeMonitor(private val context: Context) {
     private fun saveTargets() {
         val arr = JSONArray()
         _targets.value.forEach { t ->
+            val histArr = JSONArray()
+            t.history.takeLast(MAX_HISTORY_POINTS).forEach { p ->
+                histArr.put(
+                    JSONObject()
+                        .put("up", p.up)
+                        .put("ms", p.latencyMs)
+                        .put("code", p.code)
+                        .put("ts", p.ts)
+                )
+            }
+            val monArr = JSONArray()
+            t.monthly.takeLast(12).forEach { m ->
+                monArr.put(
+                    JSONObject()
+                        .put("ym", m.ym)
+                        .put("up", m.upCount)
+                        .put("tot", m.totalCount)
+                        .put("ms", m.avgMs)
+                )
+            }
             arr.put(
                 JSONObject()
                     .put("id", t.id)
                     .put("name", t.name)
                     .put("url", t.url)
                     .put("enabled", t.enabled)
+                    .put("history", histArr)
+                    .put("monthly", monArr)
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -164,6 +233,8 @@ class UptimeMonitor(private val context: Context) {
         scope.launch {
             val t = _targets.value.firstOrNull { it.id == id } ?: return@launch
             checkTarget(t)
+            saveTargets()
+            syncUptimeToWatch()
         }
     }
 
@@ -171,6 +242,7 @@ class UptimeMonitor(private val context: Context) {
         _targets.value.filter { it.enabled }.forEach { target ->
             checkTarget(target)
         }
+        saveTargets()
         syncUptimeToWatch()
     }
 
@@ -211,15 +283,37 @@ class UptimeMonitor(private val context: Context) {
             code in 200..399
         }.getOrDefault(false)
         val latency = (System.currentTimeMillis() - start).toInt().coerceAtLeast(1)
-        val pt = PingPoint(up = ok, latencyMs = latency, code = code, ts = System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        val pt = PingPoint(up = ok, latencyMs = latency, code = code, ts = now)
+        val cutoff30d = now - THIRTY_DAYS_MS
+        val ym = SimpleDateFormat("yyyy-MM", Locale.US).format(Date(now))
 
         _targets.update { list ->
             list.map { item ->
-                if (item.id == target.id) item.copy(history = (item.history + pt).takeLast(24)) else item
+                if (item.id == target.id) {
+                    val newHist = (item.history + pt)
+                        .filter { it.ts >= cutoff30d }
+                        .takeLast(MAX_HISTORY_POINTS)
+                    val existingMonth = item.monthly.firstOrNull { it.ym == ym }
+                    val updatedMonth = if (existingMonth == null) {
+                        MonthlyBucket(ym = ym, upCount = if (ok) 1 else 0, totalCount = 1, avgMs = latency)
+                    } else {
+                        val nextTot = existingMonth.totalCount + 1
+                        val nextAvg = ((existingMonth.avgMs.toLong() * existingMonth.totalCount + latency) / nextTot).toInt()
+                        existingMonth.copy(
+                            upCount = existingMonth.upCount + if (ok) 1 else 0,
+                            totalCount = nextTot,
+                            avgMs = nextAvg
+                        )
+                    }
+                    val newMonthly = (item.monthly.filterNot { it.ym == ym } + updatedMonth)
+                        .sortedBy { it.ym }
+                        .takeLast(12)
+                    item.copy(history = newHist, monthly = newMonthly)
+                } else item
             }
         }
 
-        // Notify Redmi Watch 6 immediately on DOWN or RECOVERED transition
         if ((prevUp == true && !ok) || (prevUp == null && !ok)) {
             notifyWatch(target, up = false, latency = latency, code = code)
         } else if (prevUp == false && ok) {
@@ -228,21 +322,13 @@ class UptimeMonitor(private val context: Context) {
     }
 
     private fun notifyWatch(target: UptimeTarget, up: Boolean, latency: Int, code: Int) {
-        val title = if (up) "✅ UP: ${target.name}" else "🚨 CAÍDO: ${target.name}"
+        val title = if (up) "UP: ${target.name}" else "CAIDO: ${target.name}"
         val body = if (up) "Recuperado (${latency}ms · HTTP $code)" else "Sin respuesta (${target.url} · HTTP $code)"
         BridgeApp.instance.velaClient.sendWatchNotification(
             packageName = context.packageName,
-            appName = "VelaBridge Uptime",
+            appName = "ovniBridge Uptime",
             title = title,
             body = body
-        )
-        BridgeApp.instance.velaClient.sendInterconnectMessage(
-            BridgeApp.LLM_PACKAGE,
-            JSONObject()
-                .put("type", "done")
-                .put("id", System.currentTimeMillis().toString())
-                .put("text", "$title\n$body")
-                .toString()
         )
     }
 
@@ -250,5 +336,7 @@ class UptimeMonitor(private val context: Context) {
         private const val PREFS = "velabridge_uptime"
         private const val KEY_TARGETS = "targets_json"
         private const val KEY_INTERVAL = "interval_sec"
+        private const val MAX_HISTORY_POINTS = 240
+        private const val THIRTY_DAYS_MS = 30L * 24L * 60L * 60L * 1000L
     }
 }

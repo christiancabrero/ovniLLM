@@ -40,6 +40,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setTaskDescription(
+                android.app.ActivityManager.TaskDescription.Builder()
+                    .setLabel("ovniLLM")
+                    .setIcon(R.mipmap.ic_launcher)
+                    .setPrimaryColor(0xFF0B1220.toInt())
+                    .build()
+            )
+        }
 
         val needed = buildList {
             if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {

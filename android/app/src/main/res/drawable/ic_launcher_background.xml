@@ -4,16 +4,7 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Deep obsidian flat background -->
     <path
-        android:fillColor="#0B0F14"
+        android:fillColor="#0B1220"
         android:pathData="M0,0h108v108h-108z" />
-    <!-- Subtle geometric folded panel split -->
-    <path
-        android:fillColor="#111822"
-        android:pathData="M54,0h54v108h-54z" />
-    <!-- Subtle top-left accent corner glow (flat polygon) -->
-    <path
-        android:fillColor="#152232"
-        android:pathData="M0,0 L54,0 L54,54 L0,36 Z" />
 </vector>
