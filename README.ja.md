@@ -26,6 +26,8 @@
   <a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.zh.md">中文</a> · <a href="README.ja.md">日本語</a>
 </p>
 
+### ovniLLM — Android ローカル LLM アプリ
+
 <p align="center">
   <img src="docs/screenshots/ovnillm-chat.png" width="46%" alt="ovniLLM ローカルチャット" />
   &nbsp;
@@ -34,6 +36,21 @@
 <p align="center">
   <em>左：ovniLLM ローカルチャット、ブラウザエージェント、ギャラリー画像インスペクター。右：翻訳・コード・ビジョン・エージェント・セキュリティ・各ファミリー（Qwen / Gemma / DeepSeek / Nvidia / Unsloth / Jan / Phi）対応の GGUF モデル管理画面。</em>
 </p>
+
+### ovniBridge — Android ウォッチブリッジ（ADB 実機スクリーンショット）
+
+<p align="center">
+  <img src="docs/screenshots/ovnibridge-apps.png" width="31%" alt="ovniBridge Apps .rpk Manager" />
+  &nbsp;
+  <img src="docs/screenshots/ovnibridge-uptime.png" width="31%" alt="ovniBridge Uptime Monitor" />
+  &nbsp;
+  <img src="docs/screenshots/ovnibridge-archivos.png" width="31%" alt="ovniBridge File Sender" />
+</p>
+<p align="center">
+  <em>左：Vela .rpk アプリ管理（ovniAPP）。中央：タイムスタンプと 1 ヶ月 / 1 年月別グラフ付き Uptime 監視。右：HD 画像・MP3・ドキュメント（.txt/.html/.json/.csv）送信。</em>
+</p>
+
+### ovniAPP — Xiaomi Vela スマートウォッチ（.rpk）
 
 <p align="center">
   <img src="docs/screenshots/ovniapp-reloj.png" width="28%" alt="ovniAPP Reloj" />

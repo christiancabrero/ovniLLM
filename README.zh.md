@@ -26,6 +26,8 @@
   <a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.zh.md">中文</a> · <a href="README.ja.md">日本語</a>
 </p>
 
+### ovniLLM — Android 本地大模型 App
+
 <p align="center">
   <img src="docs/screenshots/ovnillm-chat.png" width="46%" alt="ovniLLM 本地对话" />
   &nbsp;
@@ -34,6 +36,21 @@
 <p align="center">
   <em>左：ovniLLM 本地对话、浏览器代理与相册/信息图视觉分析。右：支持按用途（翻译、代码、视觉、Agent、安全）与家族（Qwen、Gemma、DeepSeek、Nvidia、Unsloth、Jan、Phi）筛选的 GGUF 模型管理器。</em>
 </p>
+
+### ovniBridge — Android 手表桥接 App（ADB 实机截图）
+
+<p align="center">
+  <img src="docs/screenshots/ovnibridge-apps.png" width="31%" alt="ovniBridge Apps .rpk Manager" />
+  &nbsp;
+  <img src="docs/screenshots/ovnibridge-uptime.png" width="31%" alt="ovniBridge Uptime Monitor" />
+  &nbsp;
+  <img src="docs/screenshots/ovnibridge-archivos.png" width="31%" alt="ovniBridge File Sender" />
+</p>
+<p align="center">
+  <em>左：Vela .rpk 应用管理（ovniAPP）。中：内置 Uptime 监控与 1 个月 / 1 年按月图表。右：高清图片、MP3 与文档（.txt/.html/.json/.csv）发送。</em>
+</p>
+
+### ovniAPP — 小米 Vela 手表端（.rpk）
 
 <p align="center">
   <img src="docs/screenshots/ovniapp-reloj.png" width="28%" alt="ovniAPP Reloj" />

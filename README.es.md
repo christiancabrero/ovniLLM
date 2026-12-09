@@ -35,6 +35,8 @@
 
 ## Capturas
 
+### ovniLLM — App Android LLM Local
+
 <p align="center">
   <img src="docs/screenshots/ovnillm-chat.png" width="46%" alt="Chat local ovniLLM con Agente Web e Inspector de Imágenes" />
   &nbsp;
@@ -43,6 +45,21 @@
 <p align="center">
   <em>Izquierda: Chat local en ovniLLM con telemetría RAM/térmica, Agente de Navegador (Web/Pestañas) e Inspector de Galería/Infografías. Derecha: Gestor GGUF con etiquetas automáticas (Traducción, Código, Visión, Agente/Web, Cyber/IT, MoE, NPU) y filtros por familia (Qwen, Gemma, DeepSeek, Nvidia, Unsloth, Jan, Phi, Granite, LFM).</em>
 </p>
+
+### ovniBridge — App Android Watch Bridge (Capturas reales por ADB)
+
+<p align="center">
+  <img src="docs/screenshots/ovnibridge-apps.png" width="31%" alt="ovniBridge Apps .rpk Manager" />
+  &nbsp;
+  <img src="docs/screenshots/ovnibridge-uptime.png" width="31%" alt="ovniBridge Uptime Monitor" />
+  &nbsp;
+  <img src="docs/screenshots/ovnibridge-archivos.png" width="31%" alt="ovniBridge File Sender" />
+</p>
+<p align="center">
+  <em>Izquierda: Gestor de Apps Vela (.rpk / `ovniAPP`). Centro: Monitor Uptime con fecha/hora de pings e historial 24 / 1 Mes / 1 Año por meses. Derecha: Envío de Imágenes HD, MP3 y documentos (.txt/.html/.json/.csv).</em>
+</p>
+
+### ovniAPP — App de Reloj Xiaomi Vela (.rpk)
 
 <p align="center">
   <img src="docs/screenshots/ovniapp-reloj.png" width="28%" alt="ovniAPP Reloj" />
