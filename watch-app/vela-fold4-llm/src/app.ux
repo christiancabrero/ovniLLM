@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.info('[Fold4LLM Watch] App created');
+  },
+  onDestroy() {
+    console.info('[Fold4LLM Watch] App destroyed');
+  }
+};
+</script>

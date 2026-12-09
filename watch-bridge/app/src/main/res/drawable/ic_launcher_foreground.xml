@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Flat UFO abduction tractor beam (ovniBridge) -->
+    <path
+        android:fillColor="#4410B981"
+        android:pathData="M43,58 L65,58 L82,92 L26,92 Z" />
+    <path
+        android:fillColor="#6634D399"
+        android:pathData="M48,58 L60,58 L70,92 L38,92 Z" />
+    <!-- Flat UFO glass dome -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M38,44 C38,31 45,25 54,25 C63,25 70,31 70,44 Z" />
+    <path
+        android:fillColor="#BAE6FD"
+        android:pathData="M43,39 C44,33 48,30 53,29 C49,32 47,35 46,39 Z" />
+    <!-- Flat UFO saucer body -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M20,48 C20,40 35,36 54,36 C73,36 88,40 88,48 C88,55 73,59 54,59 C35,59 20,55 20,48 Z" />
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M24,52 C32,57 43,59 54,59 C65,59 76,57 84,52 C75,55 65,56 54,56 C43,56 33,55 24,52 Z" />
+    <!-- UFO hull lights -->
+    <path android:fillColor="#10B981" android:pathData="M34,47 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path android:fillColor="#10B981" android:pathData="M54,49 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path android:fillColor="#10B981" android:pathData="M74,47 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+</vector>

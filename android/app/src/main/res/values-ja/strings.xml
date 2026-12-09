@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ovniLLM</string>
+    <string name="tab_chat">チャット</string>
+    <string name="tab_models">モデル</string>
+    <string name="tab_bench">ベンチマーク</string>
+    <string name="tab_settings">設定</string>
+    <string name="app_subtitle">100% ローカル AI</string>
+</resources>

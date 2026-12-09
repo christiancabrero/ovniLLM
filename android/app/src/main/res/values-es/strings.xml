@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ovniLLM</string>
+    <string name="tab_chat">Chat</string>
+    <string name="tab_models">Modelos</string>
+    <string name="tab_bench">Pruebas</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="app_subtitle">IA 100% local en tu dispositivo</string>
+</resources>

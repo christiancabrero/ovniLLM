@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Flat UFO glass dome (ovniLLM) -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M36,52 C36,37 44,30 54,30 C64,30 72,37 72,52 Z" />
+    <path
+        android:fillColor="#BAE6FD"
+        android:pathData="M42,46 C43,39 47,36 53,35 C48,38 46,42 45,46 Z" />
+    <!-- Flat UFO saucer body -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M18,57 C18,48 34,44 54,44 C74,44 90,48 90,57 C90,65 74,70 54,70 C34,70 18,65 18,57 Z" />
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M23,62 C31,67 42,70 54,70 C66,70 77,67 85,62 C76,65 65,67 54,67 C43,67 32,65 23,62 Z" />
+    <!-- Bottom propulsion ring -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M39,69 C43,73 48,75 54,75 C60,75 65,73 69,69 Z" />
+    <!-- 3 glowing lights -->
+    <path android:fillColor="#10B981" android:pathData="M33,56 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <path android:fillColor="#38BDF8" android:pathData="M54,58 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <path android:fillColor="#10B981" android:pathData="M75,56 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>

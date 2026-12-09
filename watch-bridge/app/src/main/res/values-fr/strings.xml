@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ovniBridge</string>
+    <string name="btn_connect">Connecter la montre</string>
+    <string name="btn_disconnect">Déconnecter</string>
+    <string name="btn_check_auth">Vérifier la clé Mi Fitness</string>
+    <string name="btn_install_rpk">Installer ovniAPP (.rpk)</string>
+</resources>

@@ -1,0 +1,32 @@
+<p align="center">
+  <img src="docs/assets/ovnillm-logo.svg" width="96" alt="ovniLLM Logo" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/ovnibridge-logo.svg" width="96" alt="ovniBridge Logo" />
+</p>
+
+<h1 align="center">ovniLLM · ovniBridge · ovniAPP</h1>
+
+<p align="center">
+  <strong>Suite IA 100% hors-ligne pour Android &amp; montres Xiaomi Vela (Redmi Watch 6 et compatibles)</strong><br/>
+  Exécutez des modèles GGUF locaux (LLM, MoE, Vision, Code, Traduction, Cybersécurité) sur Android ARM64 avec micro montre Bluetooth HFP/SCO, clavier QWERTY, notifications granulaires, Google Maps et moniteur Uptime.
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.zh.md">中文</a> · <a href="README.ja.md">日本語</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ovnillm-chat.png" width="46%" alt="Chat local ovniLLM" />
+  &nbsp;
+  <img src="docs/screenshots/ovnillm-models.png" width="46%" alt="Catalogue GGUF intelligent" />
+</p>
+<p align="center">
+  <em>À gauche : Chat local ovniLLM avec Agent Web et Inspecteur d'images/infographies. À droite : Gestionnaire de modèles GGUF avec filtres intelligents (Traduction, Code, Vision, Agent/Web, Cyber/IT, Qwen, Gemma, DeepSeek, Nvidia, Unsloth, Jan, Phi).</em>
+</p>
+
+## Installation
+1. Téléchargez **`ovniLLM-v1.0.0.apk`**, **`ovniBridge-v1.0.0.apk`** et **`ovniAPP-v1.0.0.rpk`** depuis les [Releases](../../releases).
+2. **Première installation via Gadgetbridge :** associez votre montre Xiaomi Vela avec votre **AuthKey** 32 hex (guide Gadgetbridge), puis envoyez `ovniAPP-v1.0.0.rpk` via l'installeur de fichiers Gadgetbridge.
+3. **Mode autonome avec ovniBridge :** arrêtez Gadgetbridge, ouvrez **ovniBridge**, vérifiez votre clé via **Vérifier la clé Mi Fitness**, connectez la montre et gérez `ovniAPP.rpk`, cadrans, notifications et Uptime.
+
+Licence **Apache-2.0** — 100% local, aucune donnée personnelle collectée.

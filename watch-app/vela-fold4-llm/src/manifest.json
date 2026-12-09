@@ -1,0 +1,39 @@
+{
+  "package": "com.fold4llm.app",
+  "name": "ovniAPP",
+  "versionName": "1.0.4",
+  "versionCode": 17,
+  "minPlatformVersion": 1000,
+  "icon": "/common/logo.png",
+  "deviceTypeList": [
+    "watch"
+  ],
+  "features": [
+    { "name": "system.interconnect" },
+    { "name": "system.vibrator" },
+    { "name": "system.router" },
+    { "name": "system.device" },
+    { "name": "system.audio" },
+    { "name": "system.file" },
+    { "name": "system.brightness" },
+    { "name": "system.storage" },
+    { "name": "system.volume" }
+  ],
+  "background": {
+    "features": [
+      "system.audio"
+    ]
+  },
+  "config": {
+    "logLevel": "log",
+    "designWidth": 432
+  },
+  "router": {
+    "entry": "pages/index",
+    "pages": {
+      "pages/index": {
+        "component": "index"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "fold4-llm-watch",
+  "version": "0.2.0",
+  "description": "Xiaomi Vela QuickApp for Redmi Watch 6 companion to Fold4 MoE LLM",
+  "scripts": {
+    "build": "aiot-build",
+    "release": "aiot-release"
+  },
+  "devDependencies": {
+    "aiot-toolkit": "^2.0.5"
+  }
+}

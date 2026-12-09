@@ -1,0 +1,1938 @@
+<template>
+  <div class="wrapper" onclick="onWakeTap">
+    <!-- Fullscreen Image Zoom Modal -->
+    <div class="fs-overlay" if="{{ fullscreenImg && activeImageUri }}">
+      <image class="fs-img" src="{{ activeImageUri }}" onclick="closeFullscreen"></image>
+      <div class="fs-close-btn" onclick="closeFullscreen">
+        <text class="fs-close-txt">X Cerrar</text>
+      </div>
+    </div>
+
+    <!-- Main Scrollable Page -->
+    <scroll class="page-scroll" scroll-y="true" bounces="true" if="{{ !fullscreenImg }}" onscroll="onPageScroll">
+      <div class="root">
+        <!-- Compact status header -->
+        <div class="hdr-row">
+          <div class="bt-pill" style="border-color: {{ statusColor }}" onclick="setTab('bt')">
+            <div class="bt-dot" style="background-color: {{ statusColor }}"></div>
+            <text class="bt-text" style="color: {{ statusColor }}">{{ statusText }}</text>
+          </div>
+          <div class="keep-pill" style="background-color: {{ keepAwake ? '#065F46' : '#162230' }}" onclick="toggleKeepAwake">
+            <text class="keep-txt">{{ keepAwake ? 'Fija ON' : 'Fija' }}</text>
+          </div>
+        </div>
+
+        <!-- Horizontally scrollable full-text tab bar -->
+        <scroll class="nav-scroll" scroll-x="true">
+          <div class="nav-strip">
+            <div class="nav-pill" style="background-color: {{ tab === 'notifs' ? '#10B981' : '#162230' }}" onclick="setTab('notifs')">
+              <text class="nav-txt">Notificaciones</text>
+            </div>
+            <div class="nav-pill" style="background-color: {{ tab === 'voz' ? '#0EA5E9' : '#162230' }}" onclick="setTab('voz')">
+              <text class="nav-txt">LLM</text>
+            </div>
+            <div class="nav-pill" style="background-color: {{ tab === 'img' ? '#0EA5E9' : '#162230' }}" onclick="setTab('img')">
+              <text class="nav-txt">Imagenes</text>
+            </div>
+            <div class="nav-pill" style="background-color: {{ tab === 'mp3' ? '#0EA5E9' : '#162230' }}" onclick="setTab('mp3')">
+              <text class="nav-txt">Musica</text>
+            </div>
+            <div class="nav-pill" style="background-color: {{ tab === 'uptime' ? '#10B981' : '#162230' }}" onclick="setTab('uptime')">
+              <text class="nav-txt">Uptime</text>
+            </div>
+            <div class="nav-pill" style="background-color: {{ tab === 'trad' ? '#10B981' : '#162230' }}" onclick="setTab('trad')">
+              <text class="nav-txt">Traductor</text>
+            </div>
+            <div class="nav-pill" style="background-color: {{ tab === 'gps' ? '#10B981' : '#162230' }}" onclick="setTab('gps')">
+              <text class="nav-txt">GPS</text>
+            </div>
+            <div class="nav-pill" style="background-color: {{ tab === 'bt' ? '#10B981' : '#162230' }}" onclick="setTab('bt')">
+              <text class="nav-txt">Bluetooth</text>
+            </div>
+            <div class="nav-pill" style="background-color: {{ tab === 'sys' ? '#0EA5E9' : '#162230' }}" onclick="setTab('sys')">
+              <text class="nav-txt">Reloj</text>
+            </div>
+          </div>
+        </scroll>
+
+        <!-- TAB 1: NOTIFICACIONES -->
+        <div class="panel" if="{{ tab === 'notifs' }}">
+          <div class="card">
+            <div class="img-hdr">
+              <text class="sub-lbl">Notificaciones ({{ notifList.length }})</text>
+              <text class="file-del" onclick="clearNotifs" if="{{ notifList.length > 0 }}">Limpiar</text>
+            </div>
+            <text class="meta" if="{{ notifList.length === 0 }}">Sin notificaciones recientes. Activa apps en ovniBridge.</text>
+            <div class="notif-item" for="{{ notifList }}">
+              <text class="notif-app">{{ $item.app }}  {{ $item.ts }}</text>
+              <text class="notif-title">{{ $item.title }}</text>
+              <text class="notif-body">{{ $item.body }}</text>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: LLM (Preguntar [Voz reloj / Voz movil / Teclado / Respuesta] + Configurar [Modelos]) -->
+        <div class="panel" if="{{ tab === 'voz' }}">
+          <!-- Level 1 sub-tabs: Preguntar | Configurar -->
+          <div class="seg-row">
+            <div class="seg-btn" style="background-color: {{ llmMode === 'ask' ? '#0EA5E9' : '#162230' }}" onclick="setLlmMode('ask')">
+              <text class="seg-txt">Preguntar</text>
+            </div>
+            <div class="seg-btn" style="background-color: {{ llmMode === 'cfg' ? '#10B981' : '#162230' }}" onclick="setLlmMode('cfg')">
+              <text class="seg-txt">Configurar</text>
+            </div>
+          </div>
+
+          <!-- PREGUNTAR -->
+          <div class="panel" if="{{ llmMode === 'ask' }}">
+            <scroll class="subnav-scroll" scroll-x="true">
+              <div class="nav-strip">
+                <div class="sub-pill" style="background-color: {{ llmSub === 'watch' ? '#0EA5E9' : '#162230' }}" onclick="setLlmSub('watch')">
+                  <text class="sub-pill-txt">Voz reloj</text>
+                </div>
+                <div class="sub-pill" style="background-color: {{ llmSub === 'phone' ? '#0EA5E9' : '#162230' }}" onclick="setLlmSub('phone')">
+                  <text class="sub-pill-txt">Voz movil</text>
+                </div>
+                <div class="sub-pill" style="background-color: {{ llmSub === 'text' ? '#10B981' : '#162230' }}" onclick="setLlmSub('text')">
+                  <text class="sub-pill-txt">Teclado</text>
+                </div>
+                <div class="sub-pill" style="background-color: {{ llmSub === 'resp' ? '#8B5CF6' : '#162230' }}" onclick="setLlmSub('resp')">
+                  <text class="sub-pill-txt">Respuesta</text>
+                </div>
+              </div>
+            </scroll>
+
+            <!-- VOZ RELOJ / VOZ MOVIL -->
+            <div class="panel" if="{{ llmSub === 'watch' || llmSub === 'phone' }}">
+              <div class="rec-btn" style="background-color: {{ isRecording ? '#F43F5E' : '#0EA5E9' }}" onclick="onRecordToggle">
+                <text class="rec-btn-txt">{{ isRecording ? 'Parar (' + recSec + 's)' : (llmSub === 'watch' ? 'Grabar (Voz reloj)' : 'Grabar (Voz movil)') }}</text>
+              </div>
+              <text class="meta" style="text-align: center; margin-bottom: 8px">{{ metaText }}</text>
+
+              <div class="review-box" if="{{ hasRecording }}">
+                <text class="sub-lbl">Grabacion lista ({{ recSec }}s)</text>
+                <div class="act-row">
+                  <div class="act-btn act-play" onclick="playRecording">
+                    <text class="act-txt">Oir</text>
+                  </div>
+                  <div class="act-btn act-re" onclick="reRecord">
+                    <text class="act-txt">Regrabar</text>
+                  </div>
+                </div>
+                <div class="act-row">
+                  <div class="act-btn act-del" onclick="discardRecording">
+                    <text class="act-txt">Borrar</text>
+                  </div>
+                  <div class="act-btn act-send" onclick="sendRecordingToLlm">
+                    <text class="act-txt">{{ sendingAudio ? 'Procesando...' : 'Enviar IA' }}</text>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TECLADO QWERTY MEJORADO -->
+            <div class="panel" if="{{ llmSub === 'text' }}">
+              <div class="kb-input-box"
+                   style="border-color: {{ inputFocused ? '#38BDF8' : '#334155' }}"
+                   onclick="focusPromptInput">
+                <text class="kb-input-txt">{{ typedPrompt ? (typedPrompt + (inputFocused ? '|' : '')) : (inputFocused ? '|' : 'Toca para escribir...') }}</text>
+                <text class="kb-pressed-badge" if="{{ pressedKey }}">{{ pressedKey }}</text>
+                <text class="file-del" onclick="clearTypedPrompt" if="{{ typedPrompt }}">X</text>
+              </div>
+
+              <div class="kb-wrap">
+                <div class="kb-row">
+                  <div class="kb-key"
+                       style="background-color: {{ pressedKey === $item ? '#0EA5E9' : '#1E293B' }}"
+                       for="{{ kbRow1 }}"
+                       onclick="kbTap($item, 'llm')">
+                    <text class="kb-key-txt">{{ kbShift && !kbSym ? $item.toUpperCase() : $item }}</text>
+                  </div>
+                </div>
+                <div class="kb-row">
+                  <div class="kb-key kb-key-mid"
+                       style="background-color: {{ pressedKey === $item ? '#0EA5E9' : '#1E293B' }}"
+                       for="{{ kbRow2 }}"
+                       onclick="kbTap($item, 'llm')">
+                    <text class="kb-key-txt">{{ kbShift && !kbSym ? $item.toUpperCase() : $item }}</text>
+                  </div>
+                </div>
+                <div class="kb-row">
+                  <div class="kb-fn" style="background-color: {{ kbShift ? '#0EA5E9' : '#334155' }}" onclick="kbToggleShift">
+                    <text class="kb-fn-txt">{{ kbShift ? 'MAY' : 'may' }}</text>
+                  </div>
+                  <div class="kb-key kb-key-bot"
+                       style="background-color: {{ pressedKey === $item ? '#0EA5E9' : '#1E293B' }}"
+                       for="{{ kbRow3 }}"
+                       onclick="kbTap($item, 'llm')">
+                    <text class="kb-key-txt">{{ kbShift && !kbSym ? $item.toUpperCase() : $item }}</text>
+                  </div>
+                  <div class="kb-fn kb-del" onclick="kbBackspace('llm')">
+                    <text class="kb-fn-txt">&lt;-</text>
+                  </div>
+                </div>
+                <div class="kb-row kb-row-last">
+                  <div class="kb-fn kb-sym" onclick="kbToggleSym">
+                    <text class="kb-fn-txt">{{ kbSym ? 'ABC' : '123' }}</text>
+                  </div>
+                  <div class="kb-space" onclick="kbSpace('llm')">
+                    <text class="kb-fn-txt">Espacio</text>
+                  </div>
+                  <div class="kb-send" onclick="sendTypedPrompt">
+                    <text class="kb-fn-txt">{{ sendingText ? '...' : 'Enviar' }}</text>
+                  </div>
+                </div>
+              </div>
+              <text class="meta" if="{{ metaText }}">{{ metaText }}</text>
+            </div>
+
+            <!-- RESPUESTA SEPARADA -->
+            <div class="panel" if="{{ llmSub === 'resp' }}">
+              <div class="card">
+                <div class="img-hdr">
+                  <text class="sub-lbl">Respuesta LLM</text>
+                  <text class="file-del" onclick="clearVoiceChat">Limpiar</text>
+                </div>
+                <text class="transcript" if="{{ transcript }}">Tu: {{ transcript }}</text>
+                <text class="body-txt">{{ answerText }}</text>
+                <text class="meta" if="{{ metaText }}">{{ metaText }}</text>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONFIGURAR (CAMBIAR MODELO DESCARGADO) -->
+          <div class="panel" if="{{ llmMode === 'cfg' }}">
+            <div class="card">
+              <div class="img-hdr">
+                <text class="sub-lbl">Modelo activo</text>
+                <text class="zoom-hint" onclick="requestModelsList">Refrescar</text>
+              </div>
+              <text class="body-txt">{{ loadedModelName }}</text>
+              <div class="act-row" style="margin-top: 8px">
+                <div class="act-btn act-play" onclick="requestModelsList">
+                  <text class="act-txt">Actualizar</text>
+                </div>
+                <div class="act-btn act-del" onclick="unloadRemoteModel">
+                  <text class="act-txt">Liberar RAM</text>
+                </div>
+              </div>
+              <text class="meta" if="{{ modelStatus }}">{{ modelStatus }}</text>
+            </div>
+
+            <div class="card">
+              <text class="sub-lbl">Modelos en disco ({{ llmModels.length }})</text>
+              <text class="meta" if="{{ llmModels.length === 0 }}">Pulsa Actualizar para cargar modelos de ovniLLM.</text>
+              <div class="file-row"
+                   style="border-color: {{ $item.on ? '#10B981' : '#1E293B' }}; background-color: {{ $item.on ? '#0F2922' : '#0B0F14' }}"
+                   for="{{ llmModels }}"
+                   onclick="selectRemoteModel($item)">
+                <div class="up-info">
+                  <text class="file-name">{{ $item.n }}</text>
+                  <text class="up-meta">{{ $item.gb }} {{ $item.on ? '· ACTIVO' : '· Toca para cargar' }}</text>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: IMAGENES -->
+        <div class="panel" if="{{ tab === 'img' }}">
+          <div class="card" if="{{ activeImageUri }}">
+            <div class="img-hdr">
+              <text class="sub-lbl">{{ activeImageName }}</text>
+              <text class="zoom-hint" onclick="openFullscreen">Ampliar</text>
+            </div>
+            <image class="watch-img" src="{{ activeImageUri }}" onclick="openFullscreen"></image>
+          </div>
+          <div class="card">
+            <text class="sub-lbl">Imagenes ({{ imgFiles.length }})</text>
+            <text class="meta" if="{{ imgFiles.length === 0 }}">Sin imagenes. Envia desde ovniBridge.</text>
+            <div class="file-row"
+                 style="border-color: {{ activeImageUri === $item.uri ? '#10B981' : '#1E293B' }}; background-color: {{ activeImageUri === $item.uri ? '#0F2922' : '#0B0F14' }}"
+                 for="{{ imgFiles }}">
+              <text class="file-name" onclick="openImage($item)">{{ $item.name }}</text>
+              <text class="file-del" onclick="deleteLocalFile($item.uri, $item.name, 'img')">X</text>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MUSICA -->
+        <div class="panel" if="{{ tab === 'mp3' }}">
+          <div class="card">
+            <div class="img-hdr">
+              <text class="sub-lbl">{{ playingTrack ? playingTrack : 'Reproductor MP3' }}</text>
+              <text class="vol-txt">Vol {{ volPercent }}%</text>
+            </div>
+            <div class="mp3-bar">
+              <div class="icon-btn icon-play" onclick="resumeMp3"><text class="icon-txt">&gt;</text></div>
+              <div class="icon-btn icon-mid" onclick="pauseMp3"><text class="icon-txt">||</text></div>
+              <div class="icon-btn icon-del" onclick="stopMp3"><text class="icon-txt">[]</text></div>
+              <div class="icon-btn icon-mid" onclick="stepVolume(-0.1)"><text class="icon-txt">-</text></div>
+              <div class="icon-btn icon-mid" onclick="stepVolume(0.1)"><text class="icon-txt">+</text></div>
+            </div>
+            <text class="meta">Corona o - / + para volumen</text>
+          </div>
+          <div class="card">
+            <text class="sub-lbl">Pistas MP3 ({{ mp3Files.length }})</text>
+            <text class="meta" if="{{ mp3Files.length === 0 }}">Envia archivos .mp3 desde ovniBridge.</text>
+            <div class="file-row"
+                 style="border-color: {{ playingTrack === $item.name ? '#38BDF8' : '#1E293B' }}; background-color: #0B0F14"
+                 for="{{ mp3Files }}">
+              <text class="file-name" onclick="playMp3File($item)">&gt; {{ $item.name }}</text>
+              <text class="file-del" onclick="deleteLocalFile($item.uri, $item.name, 'mp3')">X</text>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: UPTIME (Subpestañas: Monitor | Editar) -->
+        <div class="panel" if="{{ tab === 'uptime' }}">
+          <div class="seg-row">
+            <div class="seg-btn" style="background-color: {{ upSub === 'mon' ? '#10B981' : '#162230' }}" onclick="setUpSub('mon')">
+              <text class="seg-txt">Monitor</text>
+            </div>
+            <div class="seg-btn" style="background-color: {{ upSub === 'edit' ? '#0EA5E9' : '#162230' }}" onclick="setUpSub('edit')">
+              <text class="seg-txt">Editar</text>
+            </div>
+          </div>
+
+          <!-- UPTIME MONITOR -->
+          <div class="panel" if="{{ upSub === 'mon' }}">
+            <div class="card">
+              <div class="img-hdr">
+                <text class="sub-lbl">Monitores ({{ uptimeItems.length }})</text>
+                <text class="zoom-hint" onclick="pingUptimeNow">Ping ahora</text>
+              </div>
+              <text class="meta" if="{{ uptimeItems.length === 0 }}">Sin monitores. Añade uno en Editar o ovniBridge.</text>
+              <div class="up-row" for="{{ uptimeItems }}">
+                <div class="up-dot" style="background-color: {{ $item.u ? '#10B981' : '#F43F5E' }}"></div>
+                <div class="up-info">
+                  <text class="up-name">{{ $item.n }}</text>
+                  <text class="up-meta">{{ $item.u ? 'UP' : 'DOWN' }} · {{ $item.p }}% · {{ $item.ms }}ms</text>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- UPTIME EDITAR / AÑADIR / ELIMINAR -->
+          <div class="panel" if="{{ upSub === 'edit' }}">
+            <div class="card">
+              <div class="img-hdr">
+                <text class="sub-lbl">{{ upEditId ? 'Editar monitor' : 'Nuevo monitor' }}</text>
+                <text class="file-del" onclick="resetUptimeForm" if="{{ upEditId || upEditName || upEditUrl }}">Limpiar</text>
+              </div>
+              <div class="kb-input-box"
+                   style="border-color: {{ upField === 'name' ? '#38BDF8' : '#334155' }}"
+                   onclick="setUpField('name')">
+                <text class="kb-input-txt">{{ upEditName ? (upEditName + (upField === 'name' ? '|' : '')) : (upField === 'name' ? 'Nombre...|' : 'Nombre (opcional)') }}</text>
+              </div>
+              <div class="kb-input-box"
+                   style="border-color: {{ upField === 'url' ? '#38BDF8' : '#334155' }}"
+                   onclick="setUpField('url')">
+                <text class="kb-input-txt">{{ upEditUrl ? (upEditUrl + (upField === 'url' ? '|' : '')) : (upField === 'url' ? 'dominio.com|' : 'URL (ej. google.com)') }}</text>
+              </div>
+
+              <!-- Quick URL shortcuts -->
+              <div class="quick-row">
+                <div class="quick-chip" onclick="appendUpUrl('https://')"><text class="quick-txt">https://</text></div>
+                <div class="quick-chip" onclick="appendUpUrl('.com')"><text class="quick-txt">.com</text></div>
+                <div class="quick-chip" onclick="appendUpUrl('.es')"><text class="quick-txt">.es</text></div>
+                <div class="quick-chip" onclick="appendUpUrl('.io')"><text class="quick-txt">.io</text></div>
+                <div class="quick-chip" onclick="appendUpUrl('/')"><text class="quick-txt">/</text></div>
+              </div>
+
+              <!-- Compact QWERTY for Uptime -->
+              <div class="kb-wrap">
+                <div class="kb-row">
+                  <div class="kb-key"
+                       style="background-color: {{ pressedKey === $item ? '#0EA5E9' : '#1E293B' }}"
+                       for="{{ kbRow1 }}"
+                       onclick="kbTap($item, 'up')">
+                    <text class="kb-key-txt">{{ $item }}</text>
+                  </div>
+                </div>
+                <div class="kb-row">
+                  <div class="kb-key kb-key-mid"
+                       style="background-color: {{ pressedKey === $item ? '#0EA5E9' : '#1E293B' }}"
+                       for="{{ kbRow2 }}"
+                       onclick="kbTap($item, 'up')">
+                    <text class="kb-key-txt">{{ $item }}</text>
+                  </div>
+                </div>
+                <div class="kb-row">
+                  <div class="kb-fn" onclick="kbToggleSym">
+                    <text class="kb-fn-txt">{{ kbSym ? 'abc' : '123' }}</text>
+                  </div>
+                  <div class="kb-key kb-key-bot"
+                       style="background-color: {{ pressedKey === $item ? '#0EA5E9' : '#1E293B' }}"
+                       for="{{ kbRow3 }}"
+                       onclick="kbTap($item, 'up')">
+                    <text class="kb-key-txt">{{ $item }}</text>
+                  </div>
+                  <div class="kb-fn kb-del" onclick="kbBackspace('up')">
+                    <text class="kb-fn-txt">&lt;-</text>
+                  </div>
+                </div>
+                <div class="kb-row kb-row-last">
+                  <div class="kb-fn kb-sym" onclick="kbTap('.', 'up')">
+                    <text class="kb-fn-txt">.</text>
+                  </div>
+                  <div class="kb-space" onclick="kbSpace('up')">
+                    <text class="kb-fn-txt">Espacio</text>
+                  </div>
+                  <div class="kb-send" onclick="saveUptimeMonitor">
+                    <text class="kb-fn-txt">Guardar</text>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <text class="sub-lbl">Monitores configurados ({{ uptimeItems.length }})</text>
+              <div class="file-row"
+                   style="border-color: {{ upEditId === $item.id ? '#38BDF8' : '#1E293B' }}; background-color: #0B0F14"
+                   for="{{ uptimeItems }}">
+                <div class="up-info" onclick="startEditUptime($item)">
+                  <text class="file-name">{{ $item.n }}</text>
+                  <text class="up-meta">{{ $item.url || 'Toca para editar' }}</text>
+                </div>
+                <text class="file-del" onclick="deleteUptimeMonitor($item.id)">X</text>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: TRADUCTOR -->
+        <div class="panel" if="{{ tab === 'trad' }}">
+          <div class="card">
+            <text class="sub-lbl">Traduccion ({{ lastTradLang || 'LLM' }})</text>
+            <text class="transcript" if="{{ lastTradOrig }}">{{ lastTradOrig }}</text>
+            <text class="body-txt">{{ lastTradText || 'Envia una traduccion desde ovniBridge.' }}</text>
+          </div>
+        </div>
+
+        <!-- TAB 7: GPS -->
+        <div class="panel" if="{{ tab === 'gps' }}">
+          <div class="maps-card">
+            <div class="maps-top">
+              <text class="maps-dist">{{ mapsDistance || 'GPS Listo' }}</text>
+            </div>
+            <text class="body-txt">{{ mapsInstruction || 'Inicia una ruta en Google Maps en tu movil.' }}</text>
+            <text class="meta" if="{{ mapsEta }}">{{ mapsEta }}</text>
+          </div>
+        </div>
+
+        <!-- TAB 8: BLUETOOTH -->
+        <div class="panel" if="{{ tab === 'bt' }}">
+          <div class="card">
+            <text class="sub-lbl">Enlace ovniBridge</text>
+            <text class="body-txt">Estado: {{ statusText }}</text>
+            <text class="meta">{{ btDetail }}</text>
+            <div class="rec-btn" style="background-color: {{ reconnecting ? '#F59E0B' : '#10B981' }}; margin-top: 10px" onclick="startReconnectBurst">
+              <text class="rec-btn-txt">{{ reconnecting ? 'Buscando (' + reconnTries + '/10)...' : 'Reconectar Bridge' }}</text>
+            </div>
+          </div>
+          <div class="card">
+            <text class="sub-lbl">Dispositivos BT activos</text>
+            <div class="up-row" for="{{ btDevices }}">
+              <div class="up-dot" style="background-color: {{ $item.active ? '#10B981' : '#64748B' }}"></div>
+              <div class="up-info">
+                <text class="up-name">{{ $item.name }}</text>
+                <text class="up-meta">{{ $item.role }}</text>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 9: RELOJ (INFO SISTEMA + BRILLO + DESPERTAR POR TOQUE) -->
+        <div class="panel" if="{{ tab === 'sys' }}">
+          <div class="card">
+            <div class="img-hdr">
+              <text class="sub-lbl">Reloj y Sistema</text>
+              <text class="zoom-hint" onclick="refreshSystemInfo">Refrescar</text>
+            </div>
+            <text class="clock-big">{{ sysTime }}</text>
+            <text class="meta">{{ sysDate }}</text>
+            <div class="sys-row"><text class="sys-k">Bateria</text><text class="sys-v">{{ sysBattery }}</text></div>
+            <div class="sys-row"><text class="sys-k">Modelo</text><text class="sys-v">{{ sysModel }}</text></div>
+            <div class="sys-row"><text class="sys-k">OS / App</text><text class="sys-v">{{ sysVersion }}</text></div>
+            <div class="sys-row"><text class="sys-k">Espacio app</text><text class="sys-v">{{ sysStorage }}</text></div>
+            <div class="sys-row"><text class="sys-k">RAM / Pant.</text><text class="sys-v">{{ sysRam }}</text></div>
+          </div>
+
+          <div class="card">
+            <div class="img-hdr">
+              <text class="sub-lbl">Atenuacion de brillo</text>
+              <text class="vol-txt">{{ brightPercent }}%</text>
+            </div>
+            <div class="mp3-bar">
+              <div class="icon-btn icon-mid" onclick="stepBrightness(-15)"><text class="icon-txt">-</text></div>
+              <div class="icon-btn icon-mid" onclick="setBrightnessPct(20)"><text class="sub-pill-txt">20%</text></div>
+              <div class="icon-btn icon-mid" onclick="setBrightnessPct(55)"><text class="sub-pill-txt">55%</text></div>
+              <div class="icon-btn icon-mid" onclick="setBrightnessPct(100)"><text class="sub-pill-txt">100%</text></div>
+              <div class="icon-btn icon-play" onclick="stepBrightness(15)"><text class="icon-txt">+</text></div>
+            </div>
+
+            <div class="act-row" style="margin-top: 10px">
+              <div class="act-btn"
+                   style="width: 174px; background-color: {{ dimMode ? '#F59E0B' : '#1E293B' }}"
+                   onclick="toggleDimMode">
+                <text class="act-txt">{{ dimMode ? 'Atenuado ON' : 'Atenuado OFF' }}</text>
+              </div>
+              <div class="act-btn"
+                   style="width: 174px; background-color: {{ wakeOnTap ? '#10B981' : '#1E293B' }}"
+                   onclick="toggleWakeOnTap">
+                <text class="act-txt">{{ wakeOnTap ? 'Toque ON' : 'Toque OFF' }}</text>
+              </div>
+            </div>
+            <text class="meta">Idioma / Language: {{ lang.toUpperCase() }}</text>
+            <div class="quick-row" style="margin-top: 6px">
+              <div class="quick-chip" style="background-color: {{ lang === 'es' ? '#0EA5E9' : '#1E293B' }}" onclick="setLang('es')"><text class="quick-txt">ES</text></div>
+              <div class="quick-chip" style="background-color: {{ lang === 'en' ? '#0EA5E9' : '#1E293B' }}" onclick="setLang('en')"><text class="quick-txt">EN</text></div>
+              <div class="quick-chip" style="background-color: {{ lang === 'fr' ? '#0EA5E9' : '#1E293B' }}" onclick="setLang('fr')"><text class="quick-txt">FR</text></div>
+              <div class="quick-chip" style="background-color: {{ lang === 'zh' ? '#0EA5E9' : '#1E293B' }}" onclick="setLang('zh')"><text class="quick-txt">ZH</text></div>
+              <div class="quick-chip" style="background-color: {{ lang === 'ja' ? '#0EA5E9' : '#1E293B' }}" onclick="setLang('ja')"><text class="quick-txt">JA</text></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import vibrator from '@system.vibrator';
+import interconnect from '@system.interconnect';
+import audio from '@system.audio';
+import file from '@system.file';
+import brightness from '@system.brightness';
+import storage from '@system.storage';
+import volume from '@system.volume';
+
+const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function b64ToBytes(b64) {
+  const clean = (b64 || '').replace(/[^A-Za-z0-9+/=]/g, '');
+  const len = clean.length;
+  let pad = 0;
+  if (len >= 2 && clean[len - 1] === '=') pad++;
+  if (len >= 2 && clean[len - 2] === '=') pad++;
+  const out = new Uint8Array((len * 3) / 4 - pad);
+  let p = 0;
+  for (let i = 0; i < len; i += 4) {
+    const a = B64_CHARS.indexOf(clean[i]);
+    const b = B64_CHARS.indexOf(clean[i + 1]);
+    const c = B64_CHARS.indexOf(clean[i + 2]);
+    const d = B64_CHARS.indexOf(clean[i + 3]);
+    const n = (a << 18) | (b << 12) | ((c > 0 ? c : 0) << 6) | (d > 0 ? d : 0);
+    if (p < out.length) out[p++] = (n >> 16) & 255;
+    if (p < out.length) out[p++] = (n >> 8) & 255;
+    if (p < out.length) out[p++] = n & 255;
+  }
+  return out;
+}
+
+export default {
+  private: {
+    tab: 'notifs',
+    lang: 'es',
+    llmMode: 'ask',
+    llmSub: 'watch',
+    upSub: 'mon',
+    typedPrompt: '',
+    inputFocused: true,
+    pressedKey: '',
+    pressedTimer: null,
+    sendingText: false,
+    kbShift: false,
+    kbSym: false,
+    kbRow1: ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+    kbRow2: ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+    kbRow3: ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
+    loadedModelName: 'Consultando...',
+    llmModels: [],
+    modelStatus: '',
+    upEditId: '',
+    upEditName: '',
+    upEditUrl: '',
+    upField: 'url',
+    keepAwake: true,
+    brightPercent: 75,
+    normalBright: 75,
+    dimMode: false,
+    wakeOnTap: true,
+    dimTimer: null,
+    clockTimer: null,
+    sysTime: '--:--:--',
+    sysDate: '',
+    sysBattery: 'Ver reloj',
+    sysModel: 'Vela Smartwatch',
+    sysVersion: 'ovniAPP v1.0.4',
+    sysStorage: '0 archivos',
+    sysRam: '432x514 · Vela',
+    statusText: 'ovniBridge',
+    statusColor: '#38BDF8',
+    isRecording: false,
+    hasRecording: false,
+    recSec: 0,
+    recTimer: null,
+    sendingAudio: false,
+    transcript: '',
+    answerText: 'Pulsa Voz reloj, Voz movil o Teclado para preguntar al LLM local.',
+    metaText: 'Listo',
+    imgFiles: [],
+    mp3Files: [],
+    activeImageUri: '',
+    activeImageName: '',
+    fullscreenImg: false,
+    playingTrack: '',
+    volLevel: 0.6,
+    volPercent: 60,
+    lastScrollY: 0,
+    notifList: [],
+    uptimeItems: [],
+    lastTradLang: '',
+    lastTradOrig: '',
+    lastTradText: '',
+    mapsDistance: '',
+    mapsInstruction: '',
+    mapsEta: '',
+    reconnecting: false,
+    reconnTries: 0,
+    reconnTimer: null,
+    btDetail: 'Canal interconnect SPP V2',
+    btDevices: [
+      { name: 'Android ovniBridge', role: 'ovniBridge SPP V2', active: true }
+    ],
+    rxFileUri: '',
+    rxFileKind: '',
+    rxFileName: '',
+    rxFilePos: 0,
+    conn: null
+  },
+
+  onInit() {
+    this.applyKeepAwake(true);
+    this.initVolume();
+    this.restoreState();
+    this.refreshLocalFiles(false);
+    this.refreshSystemInfo();
+    this.initInterconnect();
+    this.clockTimer = setInterval(() => {
+      if (this.tab === 'sys') this.updateClockText();
+    }, 1000);
+  },
+
+  onDestroy() {
+    if (this.recTimer) clearInterval(this.recTimer);
+    if (this.reconnTimer) clearInterval(this.reconnTimer);
+    if (this.pressedTimer) clearTimeout(this.pressedTimer);
+    if (this.dimTimer) clearTimeout(this.dimTimer);
+    if (this.clockTimer) clearInterval(this.clockTimer);
+  },
+
+  setTab(t) {
+    this.tab = t;
+    this.fullscreenImg = false;
+    vibrator.vibrate({ mode: 'short' });
+    if (t === 'img' || t === 'mp3') this.refreshLocalFiles(false);
+    if (t === 'uptime') this.sendJson({ type: 'uptime_list', id: String(Date.now()) });
+    if (t === 'sys') this.refreshSystemInfo();
+    if (t === 'voz' && this.llmMode === 'cfg') this.requestModelsList();
+  },
+
+  setLlmMode(m) {
+    this.llmMode = m;
+    vibrator.vibrate({ mode: 'short' });
+    if (m === 'cfg') this.requestModelsList();
+  },
+
+  setLlmSub(s) {
+    if (this.isRecording) this.stopRecording();
+    this.llmSub = s;
+    if (s === 'text') this.inputFocused = true;
+    vibrator.vibrate({ mode: 'short' });
+  },
+
+  setUpSub(s) {
+    this.upSub = s;
+    vibrator.vibrate({ mode: 'short' });
+    if (s === 'mon') this.sendJson({ type: 'uptime_list', id: String(Date.now()) });
+  },
+
+  focusPromptInput() {
+    this.inputFocused = true;
+    vibrator.vibrate({ mode: 'short' });
+  },
+
+  flashKey(ch) {
+    this.pressedKey = String(ch);
+    if (this.pressedTimer) clearTimeout(this.pressedTimer);
+    this.pressedTimer = setTimeout(() => { this.pressedKey = ''; }, 180);
+  },
+
+  kbTap(ch, target) {
+    const isLlm = target !== 'up';
+    const c = (isLlm && this.kbShift && !this.kbSym) ? String(ch).toUpperCase() : String(ch);
+    this.flashKey(ch);
+    if (isLlm) {
+      this.inputFocused = true;
+      this.typedPrompt = (this.typedPrompt || '') + c;
+      if (this.kbShift) this.kbShift = false;
+    } else if (this.upField === 'name') {
+      this.upEditName = (this.upEditName || '') + c;
+    } else {
+      this.upEditUrl = (this.upEditUrl || '') + c;
+    }
+  },
+
+  kbToggleShift() {
+    this.kbShift = !this.kbShift;
+  },
+
+  kbToggleSym() {
+    this.kbSym = !this.kbSym;
+    if (this.kbSym) {
+      this.kbRow1 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+      this.kbRow2 = ['-', '/', ':', ';', '(', ')', '?', '!', '.'];
+      this.kbRow3 = [',', '+', '=', '@', '#', '%', '_'];
+    } else {
+      this.kbRow1 = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
+      this.kbRow2 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'];
+      this.kbRow3 = ['z', 'x', 'c', 'v', 'b', 'n', 'm'];
+    }
+  },
+
+  kbBackspace(target) {
+    if (target === 'up') {
+      if (this.upField === 'name') {
+        this.upEditName = (this.upEditName || '').slice(0, -1);
+      } else {
+        this.upEditUrl = (this.upEditUrl || '').slice(0, -1);
+      }
+      return;
+    }
+    if (!this.typedPrompt) return;
+    this.typedPrompt = this.typedPrompt.slice(0, -1);
+  },
+
+  kbSpace(target) {
+    if (target === 'up') {
+      if (this.upField === 'name') this.upEditName = (this.upEditName || '') + ' ';
+      return;
+    }
+    this.inputFocused = true;
+    this.typedPrompt = (this.typedPrompt || '') + ' ';
+  },
+
+  clearTypedPrompt() {
+    this.typedPrompt = '';
+    vibrator.vibrate({ mode: 'short' });
+  },
+
+  sendTypedPrompt() {
+    const txt = (this.typedPrompt || '').trim();
+    if (!txt || this.sendingText) return;
+    this.sendingText = true;
+    this.transcript = txt;
+    this.answerText = 'Generando respuesta...';
+    this.metaText = 'Enviando texto a ovniLLM...';
+    this.llmSub = 'resp';
+    vibrator.vibrate({ mode: 'short' });
+    this.sendJson({ type: 'prompt', id: String(Date.now()), text: txt, reply: 'TEXT' }, () => {
+      this.typedPrompt = '';
+      this.sendingText = false;
+      this.metaText = 'Esperando respuesta del LLM...';
+    }, (e) => {
+      this.sendingText = false;
+      this.metaText = `Error enviando texto (${e})`;
+    });
+  },
+
+  // --- REMOTE MODEL SWITCHING ---
+  requestModelsList() {
+    this.modelStatus = 'Solicitando modelos a ovniLLM...';
+    this.sendJson({ type: 'models_list', id: String(Date.now()) }, () => {}, (e) => {
+      this.modelStatus = `Sin respuesta (${e})`;
+    });
+  },
+
+  selectRemoteModel(item) {
+    if (!item || !item.id) return;
+    this.modelStatus = `Cargando ${item.n}...`;
+    vibrator.vibrate({ mode: 'short' });
+    this.sendJson({ type: 'model_load', id: String(Date.now()), text: item.id });
+  },
+
+  unloadRemoteModel() {
+    this.modelStatus = 'Descargando modelo de RAM...';
+    vibrator.vibrate({ mode: 'short' });
+    this.sendJson({ type: 'model_unload', id: String(Date.now()) });
+  },
+
+  // --- UPTIME MONITOR + EDITAR ---
+  pingUptimeNow() {
+    vibrator.vibrate({ mode: 'short' });
+    this.sendJson({ type: 'uptime_ping_now', id: String(Date.now()) });
+  },
+
+  setUpField(f) {
+    this.upField = f;
+  },
+
+  appendUpUrl(str) {
+    this.upField = 'url';
+    this.upEditUrl = (this.upEditUrl || '') + str;
+  },
+
+  startEditUptime(item) {
+    this.upEditId = item.id || '';
+    this.upEditName = item.n || '';
+    this.upEditUrl = item.url || '';
+    this.upField = 'url';
+    vibrator.vibrate({ mode: 'short' });
+  },
+
+  resetUptimeForm() {
+    this.upEditId = '';
+    this.upEditName = '';
+    this.upEditUrl = '';
+    this.upField = 'url';
+  },
+
+  saveUptimeMonitor() {
+    const url = (this.upEditUrl || '').trim();
+    if (!url) return;
+    const name = (this.upEditName || '').trim();
+    vibrator.vibrate({ mode: 'short' });
+    if (this.upEditId) {
+      this.sendJson({ type: 'uptime_edit', id: this.upEditId, name: name, url: url });
+    } else {
+      this.sendJson({ type: 'uptime_add', name: name, url: url });
+    }
+    this.resetUptimeForm();
+    this.upSub = 'mon';
+  },
+
+  deleteUptimeMonitor(id) {
+    if (!id) return;
+    vibrator.vibrate({ mode: 'short' });
+    this.sendJson({ type: 'uptime_delete', id: id });
+  },
+
+  // --- SYSTEM INFO + BRIGHTNESS DIMMING + WAKE ON TAP ---
+  updateClockText() {
+    const d = new Date();
+    const pad = (n) => (n < 10 ? '0' + n : String(n));
+    this.sysTime = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    this.sysDate = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  },
+
+  setLang(l) {
+    this.lang = l;
+    this.saveState();
+    vibrator.vibrate({ mode: 'short' });
+  },
+
+  refreshSystemInfo() {
+    this.updateClockText();
+    try {
+      const req = typeof global !== 'undefined' && global.$app_require$ ? global.$app_require$ : null;
+      if (req) {
+        const devMod = req('@system.device');
+        if (devMod && typeof devMod.getInfo === 'function') {
+          devMod.getInfo({
+            success: (info) => {
+              if (!info) return;
+              const b = info.brand || 'Xiaomi';
+              const m = info.model || 'Vela Watch';
+              this.sysModel = `${b} ${m}`.trim();
+              const os = info.osVersionName || info.platformVersionName || 'Vela';
+              this.sysVersion = `${os} · ovniAPP v1.0.4`;
+              const w = info.screenWidth || 432;
+              const h = info.screenHeight || 514;
+              this.sysRam = `${w}x${h} · Vela`;
+            }
+          });
+        }
+      }
+    } catch (_) {}
+    try {
+      brightness.getValue({
+        success: (res) => {
+          if (res && typeof res.value === 'number') {
+            this.brightPercent = Math.round((res.value / 255) * 100);
+            if (!this.dimMode) this.normalBright = this.brightPercent;
+          }
+        }
+      });
+    } catch (_) {}
+    this.refreshLocalFiles(false);
+  },
+
+  setBrightnessPct(pct) {
+    const clamped = Math.max(5, Math.min(100, pct));
+    this.brightPercent = clamped;
+    if (!this.dimMode) this.normalBright = clamped;
+    const raw = Math.round((clamped / 100) * 255);
+    try { brightness.setValue({ value: raw }); } catch (_) {}
+    this.saveState();
+  },
+
+  stepBrightness(delta) {
+    this.setBrightnessPct(this.brightPercent + delta);
+  },
+
+  toggleDimMode() {
+    this.dimMode = !this.dimMode;
+    if (this.dimMode) {
+      this.normalBright = Math.max(25, this.brightPercent);
+      const raw = Math.round(0.15 * 255);
+      this.brightPercent = 15;
+      try { brightness.setValue({ value: raw }); } catch (_) {}
+    } else {
+      this.setBrightnessPct(this.normalBright || 75);
+    }
+    this.saveState();
+    vibrator.vibrate({ mode: 'short' });
+  },
+
+  toggleWakeOnTap() {
+    this.wakeOnTap = !this.wakeOnTap;
+    this.saveState();
+    vibrator.vibrate({ mode: 'short' });
+  },
+
+  onWakeTap() {
+    if (!this.wakeOnTap || !this.dimMode) return;
+    const restore = Math.max(40, this.normalBright || 75);
+    this.brightPercent = restore;
+    try { brightness.setValue({ value: Math.round((restore / 100) * 255) }); } catch (_) {}
+    if (this.dimTimer) clearTimeout(this.dimTimer);
+    this.dimTimer = setTimeout(() => {
+      if (this.dimMode) {
+        this.brightPercent = 15;
+        try { brightness.setValue({ value: Math.round(0.15 * 255) }); } catch (_) {}
+      }
+    }, 10000);
+  },
+
+  toggleKeepAwake() {
+    this.applyKeepAwake(!this.keepAwake);
+    vibrator.vibrate({ mode: 'short' });
+  },
+
+  applyKeepAwake(enable) {
+    this.keepAwake = enable;
+    try { brightness.setKeepScreenOn({ keepScreenOn: enable }); } catch (_) {}
+  },
+
+  initVolume() {
+    try {
+      volume.getMediaValue({
+        success: (res) => {
+          if (res && typeof res.value === 'number') {
+            this.volLevel = res.value;
+            this.volPercent = Math.round(res.value * 100);
+          }
+        }
+      });
+    } catch (_) {}
+  },
+
+  stepVolume(delta) {
+    const next = Math.max(0.0, Math.min(1.0, Number((this.volLevel + delta).toFixed(2))));
+    this.volLevel = next;
+    this.volPercent = Math.round(next * 100);
+    try { volume.setMediaValue({ value: next }); } catch (_) {}
+  },
+
+  onPageScroll(evt) {
+    if (this.tab !== 'mp3' || !evt) return;
+    const dy = (evt.scrollY || 0) - this.lastScrollY;
+    this.lastScrollY = evt.scrollY || 0;
+    if (Math.abs(dy) >= 18) {
+      this.stepVolume(dy < 0 ? 0.05 : -0.05);
+    }
+  },
+
+  restoreState() {
+    try {
+      storage.get({
+        key: 'velabridge_cache_v10',
+        success: (val) => {
+          if (!val) return;
+          try {
+            const d = JSON.parse(val);
+            if (d.answerText) this.answerText = d.answerText;
+            if (d.lastTradText) this.lastTradText = d.lastTradText;
+            if (d.lastTradLang) this.lastTradLang = d.lastTradLang;
+            if (d.uptimeItems) this.uptimeItems = d.uptimeItems;
+            if (d.notifList) this.notifList = d.notifList;
+            if (typeof d.wakeOnTap === 'boolean') this.wakeOnTap = d.wakeOnTap;
+            if (typeof d.dimMode === 'boolean') this.dimMode = d.dimMode;
+            if (typeof d.normalBright === 'number') this.normalBright = d.normalBright;
+          } catch (_) {}
+        }
+      });
+    } catch (_) {}
+  },
+
+  saveState() {
+    try {
+      storage.set({
+        key: 'velabridge_cache_v10',
+        value: JSON.stringify({
+          answerText: this.answerText,
+          lastTradText: this.lastTradText,
+          lastTradLang: this.lastTradLang,
+          uptimeItems: this.uptimeItems,
+          notifList: this.notifList.slice(0, 12),
+          wakeOnTap: this.wakeOnTap,
+          dimMode: this.dimMode,
+          normalBright: this.normalBright
+        })
+      });
+    } catch (_) {}
+  },
+
+  initInterconnect() {
+    try {
+      this.conn = interconnect.instance();
+      this.conn.onopen = () => {
+        this.statusText = 'Conectado';
+        this.statusColor = '#10B981';
+        this.reconnecting = false;
+        if (this.reconnTimer) clearInterval(this.reconnTimer);
+        this.btDetail = 'Enlace activo con Android';
+        this.btDevices = [{ name: 'Android ovniBridge', role: 'ovniBridge Conectado', active: true }];
+      };
+      this.conn.onclose = () => {
+        this.statusText = 'Desconectado';
+        this.statusColor = '#F59E0B';
+        this.btDevices = [{ name: 'Android ovniBridge', role: 'Esperando reconexion', active: false }];
+        this.startReconnectBurst();
+      };
+      this.conn.onmessage = (evt) => {
+        this.statusText = 'Conectado';
+        this.statusColor = '#10B981';
+        this.reconnecting = false;
+        if (this.reconnTimer) clearInterval(this.reconnTimer);
+        if (!evt || !evt.data) return;
+        try {
+          const msg = typeof evt.data === 'string' ? JSON.parse(evt.data) : evt.data;
+          this.handleMessage(msg);
+        } catch (_) {
+          this.answerText = String(evt.data);
+        }
+      };
+    } catch (_) {}
+  },
+
+  startReconnectBurst() {
+    if (this.reconnTimer) clearInterval(this.reconnTimer);
+    this.reconnecting = true;
+    this.reconnTries = 0;
+    const attempt = () => {
+      this.reconnTries += 1;
+      this.btDetail = `Intentando reconectar (${this.reconnTries}/10)...`;
+      this.initInterconnect();
+      this.sendJson({ type: 'ping', id: String(Date.now()) }, () => {
+        this.reconnecting = false;
+        this.statusText = 'Conectado';
+        this.statusColor = '#10B981';
+        this.btDetail = 'Reconectado con ovniBridge';
+        if (this.reconnTimer) clearInterval(this.reconnTimer);
+      });
+      if (this.reconnTries >= 10) {
+        this.reconnecting = false;
+        this.btDetail = 'En espera del movil';
+        if (this.reconnTimer) clearInterval(this.reconnTimer);
+      }
+    };
+    attempt();
+    this.reconnTimer = setInterval(attempt, 3500);
+  },
+
+  sendJson(obj, onOk, onFail) {
+    if (!this.conn) this.initInterconnect();
+    if (!this.conn) {
+      if (onFail) onFail('sin conn');
+      return;
+    }
+    try {
+      this.conn.send({
+        data: obj,
+        success: () => { if (onOk) onOk(); },
+        fail: (d, c) => {
+          const code = (d && d.code) ? d.code : (c || '?');
+          if (onFail) onFail(`err ${code}`);
+        }
+      });
+    } catch (_) {
+      if (onFail) onFail('ex');
+    }
+  },
+
+  handleMessage(msg) {
+    if (!msg || !msg.type) return;
+    if (msg.type === 'file_start') {
+      const name = msg.name || 'file.bin';
+      this.rxFileKind = msg.kind || 'img';
+      this.rxFileName = name;
+      this.rxFileUri = `internal://files/${name}`;
+      this.rxFilePos = 0;
+      this.metaText = `Recibiendo ${name}...`;
+      try { file.delete({ uri: this.rxFileUri }); } catch (_) {}
+    } else if (msg.type === 'file_chunk') {
+      if (!this.rxFileUri || !msg.b64) return;
+      const bytes = b64ToBytes(msg.b64);
+      const pos = this.rxFilePos;
+      this.rxFilePos += bytes.length;
+      try {
+        file.writeArrayBuffer({ uri: this.rxFileUri, buffer: bytes, position: pos });
+      } catch (_) {}
+    } else if (msg.type === 'file_end') {
+      const uri = this.rxFileUri;
+      const kind = msg.kind || this.rxFileKind;
+      const name = msg.name || this.rxFileName;
+      this.metaText = `Guardado: ${name}`;
+      this.refreshLocalFiles(true);
+      if (kind === 'img' || kind === 'mirror') {
+        this.activeImageUri = '';
+        setTimeout(() => {
+          this.activeImageUri = uri;
+          this.activeImageName = name;
+          this.tab = 'img';
+        }, 120);
+      } else if (kind === 'mp3') {
+        this.tab = 'mp3';
+        vibrator.vibrate({ mode: 'short' });
+      }
+    } else if (msg.type === 'img_delete_cmd') {
+      const name = msg.name || '';
+      if (name) {
+        this.deleteLocalFile(`internal://files/${name}`, name, 'img');
+      }
+    } else if (msg.type === 'watch_notif') {
+      const item = {
+        app: msg.app || 'App',
+        title: msg.title || '',
+        body: msg.body || '',
+        ts: msg.ts || ''
+      };
+      this.notifList = [item].concat(this.notifList).slice(0, 15);
+      this.saveState();
+      vibrator.vibrate({ mode: 'short' });
+    } else if (msg.type === 'bt_devices') {
+      if (msg.items && msg.items.length > 0) this.btDevices = msg.items;
+    } else if (msg.type === 'models_list_resp') {
+      this.loadedModelName = msg.loadedName || 'Ninguno';
+      this.llmModels = msg.items || [];
+      this.modelStatus = `${this.llmModels.length} modelos disponibles`;
+    } else if (msg.type === 'bt_rec_started') {
+      this.isRecording = true;
+      this.hasRecording = false;
+      this.recSec = 0;
+      this.metaText = msg.detail || 'Grabando...';
+      if (this.recTimer) clearInterval(this.recTimer);
+      this.recTimer = setInterval(() => { this.recSec += 1; }, 1000);
+    } else if (msg.type === 'bt_rec_ready') {
+      this.isRecording = false;
+      if (this.recTimer) clearInterval(this.recTimer);
+      this.recSec = msg.sec || this.recSec;
+      this.hasRecording = !!msg.ok;
+      this.metaText = msg.ok ? 'Grabacion lista: Oir / Regrabar / Enviar IA' : 'Grabacion demasiado corta';
+      vibrator.vibrate({ mode: 'short' });
+    } else if (msg.type === 'status') {
+      const st = msg.state || 'idle';
+      this.statusText = st === 'transcribing' ? 'Whisper...'
+        : st === 'thinking' ? 'Pensando...'
+        : st === 'speaking' ? 'Hablando...'
+        : 'Conectado';
+      if (msg.detail) {
+        this.metaText = msg.detail;
+        if (this.llmMode === 'cfg') this.modelStatus = msg.detail;
+      }
+    } else if (msg.type === 'transcript') {
+      this.transcript = msg.text || '';
+      this.answerText = 'Generando respuesta...';
+      this.llmMode = 'ask';
+      this.llmSub = 'resp';
+    } else if (msg.type === 'done') {
+      this.answerText = msg.text || this.answerText;
+      this.metaText = '100% local';
+      this.tab = 'voz';
+      this.llmMode = 'ask';
+      this.llmSub = 'resp';
+      this.saveState();
+      vibrator.vibrate({ mode: 'short' });
+    } else if (msg.type === 'translation_result') {
+      this.lastTradLang = msg.targetLang || 'Local';
+      this.lastTradOrig = msg.original || '';
+      this.lastTradText = msg.translated || msg.text || '';
+      this.tab = 'trad';
+      this.saveState();
+      vibrator.vibrate({ mode: 'short' });
+    } else if (msg.type === 'maps') {
+      this.mapsDistance = msg.distance || '';
+      this.mapsInstruction = msg.instruction || '';
+      this.mapsEta = msg.eta || '';
+      this.tab = 'gps';
+      vibrator.vibrate({ mode: 'short' });
+    } else if (msg.type === 'uptime_sync') {
+      this.uptimeItems = msg.items || [];
+      this.saveState();
+    }
+  },
+
+  // --- BT HFP RECORDER CONTROLLED FROM WATCH ---
+  onRecordToggle() {
+    vibrator.vibrate({ mode: 'short' });
+    if (this.isRecording) {
+      this.stopRecording();
+    } else {
+      this.startRecording();
+    }
+  },
+
+  startRecording() {
+    const mic = this.llmSub === 'phone' ? 'phone' : 'watch';
+    this.hasRecording = false;
+    this.sendingAudio = false;
+    this.recSec = 0;
+    this.isRecording = true;
+    this.metaText = mic === 'watch'
+      ? 'Abriendo Voz reloj (BT SCO)...'
+      : 'Activando Voz movil...';
+    if (this.recTimer) clearInterval(this.recTimer);
+    this.recTimer = setInterval(() => { this.recSec += 1; }, 1000);
+    this.sendJson({ type: 'bt_rec_start', mic: mic, id: String(Date.now()) }, () => {
+      this.metaText = mic === 'watch'
+        ? 'Grabando (Voz reloj)... pulsa Parar'
+        : 'Grabando (Voz movil)... pulsa Parar';
+    }, (e) => {
+      this.isRecording = false;
+      if (this.recTimer) clearInterval(this.recTimer);
+      this.metaText = `Sin respuesta de ovniBridge (${e})`;
+    });
+  },
+
+  stopRecording() {
+    this.isRecording = false;
+    if (this.recTimer) clearInterval(this.recTimer);
+    this.metaText = 'Guardando grabacion...';
+    this.sendJson({ type: 'bt_rec_stop', id: String(Date.now()) });
+  },
+
+  playRecording() {
+    if (!this.hasRecording) return;
+    this.metaText = 'Reproduciendo grabacion...';
+    this.sendJson({ type: 'bt_rec_play', id: String(Date.now()) });
+  },
+
+  reRecord() {
+    this.sendJson({ type: 'bt_rec_discard', id: String(Date.now()) });
+    this.hasRecording = false;
+    setTimeout(() => { this.startRecording(); }, 250);
+  },
+
+  discardRecording() {
+    this.hasRecording = false;
+    this.recSec = 0;
+    this.metaText = 'Grabacion descartada';
+    this.sendJson({ type: 'bt_rec_discard', id: String(Date.now()) });
+  },
+
+  sendRecordingToLlm() {
+    if (!this.hasRecording || this.sendingAudio) return;
+    this.sendingAudio = true;
+    this.metaText = 'Whisper transcribiendo...';
+    this.llmSub = 'resp';
+    this.sendJson({ type: 'bt_rec_send', id: String(Date.now()), reply: 'BOTH' }, () => {
+      this.hasRecording = false;
+      this.sendingAudio = false;
+    }, (e) => {
+      this.sendingAudio = false;
+      this.metaText = `Error enviando (${e})`;
+    });
+  },
+
+  // --- IMAGES + MP3 MANAGER ---
+  refreshLocalFiles(syncToBridge) {
+    try {
+      file.list({
+        uri: 'internal://files/',
+        success: (res) => {
+          const list = (res && res.fileList) ? res.fileList : [];
+          const imgs = [];
+          const mp3s = [];
+          let totalBytes = 0;
+          for (let i = 0; i < list.length; i++) {
+            const u = list[i].uri || '';
+            totalBytes += (list[i].length || 0);
+            const n = u.split('/').pop() || u;
+            const low = n.toLowerCase();
+            if (low.endsWith('.jpg') || low.endsWith('.jpeg') || low.endsWith('.png')) {
+              imgs.push({ name: n, uri: u });
+            } else if (low.endsWith('.mp3')) {
+              mp3s.push({ name: n, uri: u });
+            }
+          }
+          this.imgFiles = imgs;
+          this.mp3Files = mp3s;
+          const kb = Math.round(totalBytes / 1024);
+          this.sysStorage = `${list.length} arch · ${kb} KB`;
+          if (this.activeImageUri && !imgs.some((it) => it.uri === this.activeImageUri)) {
+            this.activeImageUri = imgs.length > 0 ? imgs[0].uri : '';
+            this.activeImageName = imgs.length > 0 ? imgs[0].name : '';
+            this.fullscreenImg = false;
+          }
+          if (syncToBridge) {
+            this.sendJson({ type: 'img_sync', items: imgs.map((it) => it.name) });
+          }
+        }
+      });
+    } catch (_) {}
+  },
+
+  openImage(item) {
+    this.activeImageUri = '';
+    setTimeout(() => {
+      this.activeImageUri = item.uri;
+      this.activeImageName = item.name;
+    }, 30);
+    vibrator.vibrate({ mode: 'short' });
+  },
+
+  openFullscreen() {
+    if (this.activeImageUri) this.fullscreenImg = true;
+  },
+
+  closeFullscreen() {
+    this.fullscreenImg = false;
+  },
+
+  playMp3File(item) {
+    this.playingTrack = item.name;
+    try {
+      audio.src = item.uri;
+      audio.play();
+    } catch (_) {}
+  },
+
+  resumeMp3() { try { audio.play(); } catch (_) {} },
+  pauseMp3() { try { audio.pause(); } catch (_) {} },
+  stopMp3() {
+    try { audio.stop(); } catch (_) {}
+    this.playingTrack = '';
+  },
+
+  deleteLocalFile(uri, name, kind) {
+    if (kind === 'img' && this.activeImageUri === uri) {
+      this.activeImageUri = '';
+      this.activeImageName = '';
+      this.fullscreenImg = false;
+    }
+    if (kind === 'mp3' && this.playingTrack === name) {
+      this.stopMp3();
+    }
+    try {
+      file.delete({
+        uri: uri,
+        success: () => {
+          if (kind === 'img') this.sendJson({ type: 'img_deleted', name: name });
+          this.refreshLocalFiles(kind === 'img');
+        },
+        fail: () => {
+          this.refreshLocalFiles(kind === 'img');
+        }
+      });
+    } catch (_) {
+      this.refreshLocalFiles(kind === 'img');
+    }
+  },
+
+  clearNotifs() {
+    this.notifList = [];
+    this.saveState();
+  },
+
+  clearVoiceChat() {
+    this.transcript = '';
+    this.answerText = 'Sin respuesta reciente.';
+    this.metaText = '';
+    this.saveState();
+    vibrator.vibrate({ mode: 'short' });
+  }
+};
+</script>
+
+<style>
+.wrapper {
+  width: 100%;
+  height: 100%;
+  background-color: #0B0F14;
+}
+
+.fs-overlay {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: #000000;
+  padding: 16px;
+}
+
+.fs-img {
+  width: 400px;
+  height: 380px;
+  object-fit: contain;
+}
+
+.fs-close-btn {
+  margin-top: 12px;
+  padding: 10px 28px;
+  border-radius: 22px;
+  background-color: #9F1239;
+}
+
+.fs-close-txt {
+  font-size: 20px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+
+.page-scroll {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  background-color: #0B0F14;
+}
+
+.root {
+  flex-direction: column;
+  width: 100%;
+  background-color: #0B0F14;
+  padding: 36px 14px 86px 14px;
+}
+
+.hdr-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.bt-pill {
+  flex-direction: row;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 18px;
+  border-width: 2px;
+  background-color: #111822;
+  margin-right: 8px;
+}
+
+.bt-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  margin-right: 6px;
+}
+
+.bt-text {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.keep-pill {
+  padding: 6px 14px;
+  border-radius: 18px;
+}
+
+.keep-txt {
+  font-size: 15px;
+  color: #F1F5F9;
+  font-weight: bold;
+}
+
+.nav-scroll {
+  width: 100%;
+  height: 54px;
+  margin-bottom: 8px;
+}
+
+.nav-strip {
+  flex-direction: row;
+  align-items: center;
+  padding-left: 4px;
+  padding-right: 12px;
+}
+
+.nav-pill {
+  height: 48px;
+  padding-left: 16px;
+  padding-right: 16px;
+  border-radius: 20px;
+  justify-content: center;
+  align-items: center;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.nav-txt {
+  font-size: 18px;
+  color: #F8FAFC;
+  font-weight: bold;
+  lines: 1;
+}
+
+.seg-row {
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.seg-btn {
+  width: 196px;
+  height: 44px;
+  border-radius: 16px;
+  justify-content: center;
+  align-items: center;
+}
+
+.seg-txt {
+  font-size: 17px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+
+.panel {
+  flex-direction: column;
+  width: 100%;
+}
+
+.subnav-scroll {
+  width: 100%;
+  height: 46px;
+  margin-bottom: 8px;
+}
+
+.sub-pill {
+  height: 40px;
+  padding-left: 14px;
+  padding-right: 14px;
+  border-radius: 16px;
+  justify-content: center;
+  align-items: center;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+.sub-pill-txt {
+  font-size: 16px;
+  color: #F8FAFC;
+  font-weight: bold;
+  lines: 1;
+}
+
+.kb-input-box {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 50px;
+  background-color: #111822;
+  border-radius: 14px;
+  border-width: 2px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+}
+
+.kb-input-txt {
+  font-size: 18px;
+  color: #F8FAFC;
+  flex: 1;
+}
+
+.kb-pressed-badge {
+  font-size: 18px;
+  font-weight: bold;
+  color: #FFFFFF;
+  background-color: #0EA5E9;
+  border-radius: 8px;
+  padding: 2px 8px;
+  margin-left: 6px;
+}
+
+.quick-row {
+  flex-direction: row;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.quick-chip {
+  height: 34px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: 10px;
+  background-color: #1E293B;
+  justify-content: center;
+  align-items: center;
+}
+
+.quick-txt {
+  font-size: 14px;
+  color: #38BDF8;
+  font-weight: bold;
+}
+
+.kb-wrap {
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.kb-row {
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.kb-row-last {
+  justify-content: space-between;
+  margin-bottom: 0px;
+}
+
+.kb-key {
+  width: 38px;
+  height: 48px;
+  border-radius: 9px;
+  background-color: #1E293B;
+  justify-content: center;
+  align-items: center;
+  margin-left: 1px;
+  margin-right: 1px;
+}
+
+.kb-key-mid {
+  width: 42px;
+}
+
+.kb-key-bot {
+  width: 40px;
+}
+
+.kb-key-txt {
+  font-size: 20px;
+  font-weight: bold;
+  color: #F8FAFC;
+}
+
+.kb-fn {
+  width: 54px;
+  height: 48px;
+  border-radius: 9px;
+  background-color: #334155;
+  justify-content: center;
+  align-items: center;
+  margin-left: 1px;
+  margin-right: 1px;
+}
+
+.kb-del {
+  background-color: #9F1239;
+}
+
+.kb-sym {
+  width: 82px;
+  background-color: #334155;
+}
+
+.kb-space {
+  width: 194px;
+  height: 48px;
+  border-radius: 10px;
+  background-color: #1E293B;
+  justify-content: center;
+  align-items: center;
+}
+
+.kb-send {
+  width: 114px;
+  height: 48px;
+  border-radius: 10px;
+  background-color: #059669;
+  justify-content: center;
+  align-items: center;
+}
+
+.kb-fn-txt {
+  font-size: 16px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+
+.rec-btn {
+  width: 100%;
+  height: 62px;
+  border-radius: 31px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.rec-btn-txt {
+  font-size: 21px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+
+.review-box {
+  flex-direction: column;
+  width: 100%;
+  background-color: #111822;
+  border-radius: 20px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.act-row {
+  flex-direction: row;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.act-btn {
+  height: 48px;
+  border-radius: 14px;
+  justify-content: center;
+  align-items: center;
+}
+
+.act-play { background-color: #0284C7; width: 174px; }
+.act-re { background-color: #334155; width: 174px; }
+.act-del { background-color: #9F1239; width: 168px; }
+.act-send { background-color: #059669; width: 180px; }
+
+.act-txt {
+  font-size: 17px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+
+.mp3-bar {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+
+.icon-btn {
+  width: 66px;
+  height: 52px;
+  border-radius: 16px;
+  justify-content: center;
+  align-items: center;
+}
+
+.icon-play { background-color: #0284C7; }
+.icon-mid { background-color: #1E293B; }
+.icon-del { background-color: #9F1239; }
+
+.icon-txt {
+  font-size: 22px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+
+.vol-txt {
+  font-size: 16px;
+  color: #10B981;
+  font-weight: bold;
+}
+
+.card {
+  flex-direction: column;
+  width: 100%;
+  background-color: #111822;
+  border-radius: 20px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.maps-card {
+  flex-direction: column;
+  width: 100%;
+  background-color: #0F2922;
+  border-radius: 22px;
+  border-width: 2px;
+  border-color: #10B981;
+  padding: 16px;
+}
+
+.maps-top {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.maps-dist {
+  font-size: 24px;
+  font-weight: bold;
+  color: #34D399;
+}
+
+.img-hdr {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.zoom-hint {
+  font-size: 16px;
+  color: #34D399;
+  font-weight: bold;
+}
+
+.sub-lbl {
+  font-size: 17px;
+  font-weight: bold;
+  color: #38BDF8;
+  margin-bottom: 4px;
+}
+
+.transcript {
+  font-size: 18px;
+  color: #38BDF8;
+  margin-bottom: 6px;
+}
+
+.body-txt {
+  font-size: 19px;
+  color: #F8FAFC;
+  line-height: 26px;
+}
+
+.meta {
+  font-size: 15px;
+  color: #94A3B8;
+  margin-top: 6px;
+}
+
+.watch-img {
+  width: 370px;
+  height: 260px;
+  border-radius: 14px;
+  object-fit: contain;
+}
+
+.file-row {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border-width: 2px;
+  margin-top: 6px;
+}
+
+.file-name {
+  font-size: 17px;
+  color: #E2E8F0;
+}
+
+.file-del {
+  font-size: 20px;
+  font-weight: bold;
+  color: #F87171;
+  padding-left: 12px;
+}
+
+.notif-item {
+  flex-direction: column;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background-color: #0B0F14;
+  margin-top: 6px;
+}
+
+.notif-app {
+  font-size: 14px;
+  color: #10B981;
+  font-weight: bold;
+}
+
+.notif-title {
+  font-size: 17px;
+  color: #F8FAFC;
+  font-weight: bold;
+}
+
+.notif-body {
+  font-size: 16px;
+  color: #CBD5E1;
+}
+
+.up-row {
+  flex-direction: row;
+  align-items: center;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.up-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  margin-right: 10px;
+}
+
+.up-info {
+  flex-direction: column;
+  flex: 1;
+}
+
+.up-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #F8FAFC;
+}
+
+.up-meta {
+  font-size: 15px;
+  color: #94A3B8;
+}
+
+.clock-big {
+  font-size: 38px;
+  font-weight: bold;
+  color: #F8FAFC;
+}
+
+.sys-row {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-bottom-width: 1px;
+  border-bottom-color: #1E293B;
+}
+
+.sys-k {
+  font-size: 16px;
+  color: #94A3B8;
+}
+
+.sys-v {
+  font-size: 16px;
+  font-weight: bold;
+  color: #F8FAFC;
+}
+</style>

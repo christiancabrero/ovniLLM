@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ovniBridge</string>
+    <string name="btn_connect">连接手表</string>
+    <string name="btn_disconnect">断开连接</string>
+    <string name="btn_check_auth">检查 Mi Fitness 密钥</string>
+    <string name="btn_install_rpk">安装 ovniAPP (.rpk)</string>
+</resources>
