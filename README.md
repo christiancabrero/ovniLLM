@@ -2,15 +2,15 @@
   <tr>
     <td align="center" width="170">
       <img src="docs/assets/ovnillm-logo.svg" width="88" alt="ovniLLM Logo" /><br/>
-      <strong>ovniLLM</strong><br/><sub>Android LLM App</sub>
+      <strong>ovniLLM</strong><br/><sub>Android LLM App (APK)</sub>
     </td>
     <td align="center" width="170">
       <img src="docs/assets/ovnibridge-logo.svg" width="88" alt="ovniBridge Logo" /><br/>
-      <strong>ovniBridge</strong><br/><sub>Android Watch Bridge</sub>
+      <strong>ovniBridge</strong><br/><sub>Android Watch Bridge (APK)</sub>
     </td>
     <td align="center" width="170">
       <img src="docs/assets/ovniapp-logo.svg" width="66" alt="ovniAPP Watch Icon" /><br/>
-      <strong>ovniAPP</strong><br/><sub>Watch .rpk (Circular)</sub>
+      <strong>ovniAPP</strong><br/><sub>Watch .rpk (RTOS Vela APP)</sub>
     </td>
   </tr>
 </table>
