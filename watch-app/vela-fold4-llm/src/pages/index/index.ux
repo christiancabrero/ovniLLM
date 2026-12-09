@@ -40,11 +40,11 @@
             <div class="nav-pill" style="background-color: {{ tab === 'mp3' ? '#0EA5E9' : '#162230' }}" onclick="setTab('mp3')">
               <text class="nav-txt">Musica</text>
             </div>
+            <div class="nav-pill" style="background-color: {{ tab === 'docs' ? '#0EA5E9' : '#162230' }}" onclick="setTab('docs')">
+              <text class="nav-txt">Archivos</text>
+            </div>
             <div class="nav-pill" style="background-color: {{ tab === 'uptime' ? '#10B981' : '#162230' }}" onclick="setTab('uptime')">
               <text class="nav-txt">Uptime</text>
-            </div>
-            <div class="nav-pill" style="background-color: {{ tab === 'trad' ? '#10B981' : '#162230' }}" onclick="setTab('trad')">
-              <text class="nav-txt">Traductor</text>
             </div>
             <div class="nav-pill" style="background-color: {{ tab === 'gps' ? '#10B981' : '#162230' }}" onclick="setTab('gps')">
               <text class="nav-txt">GPS</text>
@@ -86,21 +86,19 @@
             </div>
           </div>
 
-          <!-- PREGUNTAR -->
+          <!-- PREGUNTAR (centered pills) -->
           <div class="panel" if="{{ llmMode === 'ask' }}">
-            <scroll class="subnav-scroll" scroll-x="true">
-              <div class="nav-strip">
-                <div class="sub-pill" style="background-color: {{ llmSub === 'watch' ? '#0EA5E9' : '#162230' }}" onclick="setLlmSub('watch')">
-                  <text class="sub-pill-txt">Voz reloj</text>
-                </div>
-                <div class="sub-pill" style="background-color: {{ llmSub === 'phone' ? '#0EA5E9' : '#162230' }}" onclick="setLlmSub('phone')">
-                  <text class="sub-pill-txt">Voz movil</text>
-                </div>
-                <div class="sub-pill" style="background-color: {{ llmSub === 'text' ? '#10B981' : '#162230' }}" onclick="setLlmSub('text')">
-                  <text class="sub-pill-txt">Teclado</text>
-                </div>
+            <div class="subnav-center">
+              <div class="sub-pill" style="background-color: {{ llmSub === 'watch' ? '#0EA5E9' : '#162230' }}" onclick="setLlmSub('watch')">
+                <text class="sub-pill-txt">Voz reloj</text>
               </div>
-            </scroll>
+              <div class="sub-pill" style="background-color: {{ llmSub === 'phone' ? '#0EA5E9' : '#162230' }}" onclick="setLlmSub('phone')">
+                <text class="sub-pill-txt">Voz movil</text>
+              </div>
+              <div class="sub-pill" style="background-color: {{ llmSub === 'text' ? '#10B981' : '#162230' }}" onclick="setLlmSub('text')">
+                <text class="sub-pill-txt">Teclado</text>
+              </div>
+            </div>
 
             <!-- VOZ RELOJ / VOZ MOVIL -->
             <div class="panel" if="{{ llmSub === 'watch' || llmSub === 'phone' }}">
@@ -142,18 +140,12 @@
 
               <div class="kb-wrap">
                 <div class="kb-row">
-                  <div class="kb-key"
-                       style="background-color: {{ pressedKey === $item ? '#0EA5E9' : '#1E293B' }}"
-                       for="{{ kbRow1 }}"
-                       onclick="kbTap($item, 'llm')">
+                  <div class="kb-key" for="{{ kbRow1 }}" onclick="kbTap($item, 'llm')">
                     <text class="kb-key-txt">{{ kbShift && !kbSym ? $item.toUpperCase() : $item }}</text>
                   </div>
                 </div>
                 <div class="kb-row">
-                  <div class="kb-key kb-key-mid"
-                       style="background-color: {{ pressedKey === $item ? '#0EA5E9' : '#1E293B' }}"
-                       for="{{ kbRow2 }}"
-                       onclick="kbTap($item, 'llm')">
+                  <div class="kb-key kb-key-mid" for="{{ kbRow2 }}" onclick="kbTap($item, 'llm')">
                     <text class="kb-key-txt">{{ kbShift && !kbSym ? $item.toUpperCase() : $item }}</text>
                   </div>
                 </div>
@@ -161,10 +153,7 @@
                   <div class="kb-fn" style="background-color: {{ kbShift ? '#0EA5E9' : '#334155' }}" onclick="kbToggleShift">
                     <text class="kb-fn-txt">{{ kbShift ? 'MAY' : 'may' }}</text>
                   </div>
-                  <div class="kb-key kb-key-bot"
-                       style="background-color: {{ pressedKey === $item ? '#0EA5E9' : '#1E293B' }}"
-                       for="{{ kbRow3 }}"
-                       onclick="kbTap($item, 'llm')">
+                  <div class="kb-key kb-key-bot" for="{{ kbRow3 }}" onclick="kbTap($item, 'llm')">
                     <text class="kb-key-txt">{{ kbShift && !kbSym ? $item.toUpperCase() : $item }}</text>
                   </div>
                   <div class="kb-fn kb-del" onclick="kbBackspace('llm')">
@@ -187,7 +176,7 @@
             </div>
           </div>
 
-          <!-- RESPUESTA (Top-level sub-tab inside LLM) -->
+          <!-- RESPUESTA (Top-level sub-tab inside LLM + Ver completa + Pedir codigo) -->
           <div class="panel" if="{{ llmMode === 'resp' }}">
             <div class="card">
               <div class="img-hdr">
@@ -196,6 +185,14 @@
               </div>
               <text class="transcript" if="{{ transcript }}">Tu: {{ transcript }}</text>
               <text class="body-txt">{{ answerText }}</text>
+              <div class="act-row" if="{{ answerTruncated || answerHasCode }}">
+                <div class="act-btn act-play" if="{{ answerTruncated }}" onclick="requestFullAnswer">
+                  <text class="act-txt">Ver completa</text>
+                </div>
+                <div class="act-btn act-send" if="{{ answerHasCode }}" onclick="requestAnswerCode">
+                  <text class="act-txt">Pedir codigo</text>
+                </div>
+              </div>
               <text class="meta" if="{{ metaText }}">{{ metaText }}</text>
             </div>
           </div>
@@ -401,12 +398,24 @@
           </div>
         </div>
 
-        <!-- TAB 6: TRADUCTOR -->
-        <div class="panel" if="{{ tab === 'trad' }}">
+        <!-- TAB 6: ARCHIVOS (.txt, .html, .json, .csv, codigo) -->
+        <div class="panel" if="{{ tab === 'docs' }}">
+          <div class="card" if="{{ activeDocName }}">
+            <div class="img-hdr">
+              <text class="sub-lbl">{{ activeDocName }}</text>
+              <text class="file-del" onclick="closeDocReader">Cerrar</text>
+            </div>
+            <text class="body-txt">{{ activeDocContent }}</text>
+          </div>
           <div class="card">
-            <text class="sub-lbl">Traduccion ({{ lastTradLang || 'LLM' }})</text>
-            <text class="transcript" if="{{ lastTradOrig }}">{{ lastTradOrig }}</text>
-            <text class="body-txt">{{ lastTradText || 'Envia una traduccion desde ovniBridge.' }}</text>
+            <text class="sub-lbl">Archivos ({{ docFiles.length }})</text>
+            <text class="meta" if="{{ docFiles.length === 0 }}">Envia .txt, .html, .json, .csv desde ovniBridge o pide codigo en LLM.</text>
+            <div class="file-row"
+                 style="border-color: {{ activeDocName === $item.name ? '#10B981' : '#1E293B' }}; background-color: #0B0F14"
+                 for="{{ docFiles }}">
+              <text class="file-name" onclick="openDocFile($item)">{{ $item.name }}</text>
+              <text class="file-del" onclick="deleteLocalFile($item.uri, $item.name, 'doc')">X</text>
+            </div>
           </div>
         </div>
 
@@ -455,6 +464,7 @@
             <div class="sys-row"><text class="sys-k">Bateria</text><text class="sys-v">{{ sysBattery }}</text></div>
             <div class="sys-row"><text class="sys-k">Modelo</text><text class="sys-v">{{ sysModel }}</text></div>
             <div class="sys-row"><text class="sys-k">OS / App</text><text class="sys-v">{{ sysVersion }}</text></div>
+            <div class="sys-row"><text class="sys-k">Espacio reloj</text><text class="sys-v">{{ sysWatchDisk }}</text></div>
             <div class="sys-row"><text class="sys-k">Espacio app</text><text class="sys-v">{{ sysStorage }}</text></div>
             <div class="sys-row"><text class="sys-k">RAM / Pant.</text><text class="sys-v">{{ sysRam }}</text></div>
           </div>
@@ -566,11 +576,18 @@ export default {
     clockTimer: null,
     sysTime: '--:--:--',
     sysDate: '',
-    sysBattery: 'Ver reloj',
+    sysBattery: 'Consultando...',
     sysModel: 'Vela Smartwatch',
-    sysVersion: 'ovniAPP v1.0.4',
+    sysVersion: 'ovniAPP v1.0.6',
+    sysWatchDisk: 'Consultando...',
     sysStorage: '0 archivos',
     sysRam: '432x514 · Vela',
+    answerTruncated: false,
+    answerHasCode: false,
+    answerFullBuf: '',
+    docFiles: [],
+    activeDocName: '',
+    activeDocContent: '',
     statusText: 'ovniBridge',
     statusColor: '#38BDF8',
     isRecording: false,
@@ -636,7 +653,7 @@ export default {
     this.tab = t;
     this.fullscreenImg = false;
     vibrator.vibrate({ mode: 'short' });
-    if (t === 'img' || t === 'mp3') this.refreshLocalFiles(false);
+    if (t === 'img' || t === 'mp3' || t === 'docs') this.refreshLocalFiles(false);
     if (t === 'uptime') this.sendJson({ type: 'uptime_list', id: String(Date.now()) });
     if (t === 'sys') this.refreshSystemInfo();
     if (t === 'voz' && this.llmMode === 'cfg') this.requestModelsList();
@@ -857,6 +874,7 @@ export default {
 
   refreshSystemInfo() {
     this.updateClockText();
+    this.sendJson({ type: 'sys_info_req', id: String(Date.now()) });
     try {
       const req = typeof global !== 'undefined' && global.$app_require$ ? global.$app_require$ : null;
       if (req) {
@@ -869,10 +887,23 @@ export default {
               const m = info.model || 'Vela Watch';
               this.sysModel = `${b} ${m}`.trim();
               const os = info.osVersionName || info.platformVersionName || 'Vela';
-              this.sysVersion = `${os} · ovniAPP v1.0.4`;
+              this.sysVersion = `${os} · ovniAPP v1.0.6`;
               const w = info.screenWidth || 432;
               const h = info.screenHeight || 514;
               this.sysRam = `${w}x${h} · Vela`;
+            }
+          });
+        }
+        if (devMod && typeof devMod.getTotalStorage === 'function' && typeof devMod.getAvailableStorage === 'function') {
+          devMod.getTotalStorage({
+            success: (tot) => {
+              devMod.getAvailableStorage({
+                success: (avail) => {
+                  const tMb = Math.round(((tot && tot.totalStorage) || 0) / 1048576);
+                  const aMb = Math.round(((avail && avail.availableStorage) || 0) / 1048576);
+                  if (tMb > 0) this.sysWatchDisk = `${aMb} / ${tMb} MB libres`;
+                }
+              });
             }
           });
         }
@@ -1129,6 +1160,10 @@ export default {
       } else if (kind === 'mp3') {
         this.tab = 'mp3';
         vibrator.vibrate({ mode: 'short' });
+      } else if (kind === 'doc') {
+        this.tab = 'docs';
+        setTimeout(() => { this.openDocFile({ name: name, uri: uri }); }, 140);
+        vibrator.vibrate({ mode: 'short' });
       }
     } else if (msg.type === 'img_delete_cmd') {
       const name = msg.name || '';
@@ -1185,9 +1220,28 @@ export default {
       this.respState = 'busy';
       this.llmMode = 'resp';
       this.updateRespPill();
+    } else if (msg.type === 'sys_info') {
+      if (typeof msg.bat === 'number' && msg.bat >= 0) {
+        this.sysBattery = `${msg.bat}%${msg.charging ? ' (Cargando)' : ''}`;
+      }
+    } else if (msg.type === 'answer_chunk') {
+      if (msg.part === 0) this.answerFullBuf = '';
+      this.answerFullBuf += (msg.text || '');
+      this.answerText = this.answerFullBuf;
+      if (msg.final) {
+        this.answerTruncated = false;
+        this.metaText = `Completa (${this.answerFullBuf.length} chars)`;
+        this.saveState();
+      }
     } else if (msg.type === 'done') {
       this.answerText = msg.text || this.answerText;
-      this.metaText = '100% local';
+      this.answerTruncated = !!msg.truncated;
+      this.answerHasCode = !!msg.hasCode;
+      const tags = [];
+      if (msg.hasCode) tags.push('Codigo');
+      if (msg.hasImg) tags.push('Imagen');
+      if (msg.hasMp3) tags.push('MP3');
+      this.metaText = tags.length > 0 ? `100% local · ${tags.join(' + ')}` : '100% local';
       this.tab = 'voz';
       this.llmMode = 'resp';
       this.respState = (msg.text && String(msg.text).indexOf('Error') === 0) ? 'error' : 'ready';
@@ -1296,6 +1350,7 @@ export default {
           const list = (res && res.fileList) ? res.fileList : [];
           const imgs = [];
           const mp3s = [];
+          const docs = [];
           let totalBytes = 0;
           for (let i = 0; i < list.length; i++) {
             const u = list[i].uri || '';
@@ -1306,10 +1361,13 @@ export default {
               imgs.push({ name: n, uri: u });
             } else if (low.endsWith('.mp3')) {
               mp3s.push({ name: n, uri: u });
+            } else if (n) {
+              docs.push({ name: n, uri: u });
             }
           }
           this.imgFiles = imgs;
           this.mp3Files = mp3s;
+          this.docFiles = docs;
           const kb = Math.round(totalBytes / 1024);
           this.sysStorage = `${list.length} arch · ${kb} KB`;
           if (this.activeImageUri && !imgs.some((it) => it.uri === this.activeImageUri)) {
@@ -1387,9 +1445,48 @@ export default {
     this.saveState();
   },
 
+  requestFullAnswer() {
+    this.metaText = 'Cargando respuesta completa...';
+    vibrator.vibrate({ mode: 'short' });
+    this.sendJson({ type: 'get_full_answer', id: String(Date.now()) });
+  },
+
+  requestAnswerCode() {
+    this.metaText = 'Enviando codigo a Archivos...';
+    vibrator.vibrate({ mode: 'short' });
+    this.sendJson({ type: 'get_answer_code', id: String(Date.now()) });
+  },
+
+  openDocFile(item) {
+    if (!item || !item.uri) return;
+    this.activeDocName = item.name;
+    this.activeDocContent = 'Leyendo archivo...';
+    vibrator.vibrate({ mode: 'short' });
+    try {
+      file.readText({
+        uri: item.uri,
+        success: (res) => {
+          this.activeDocContent = (res && res.text) ? res.text : '(Archivo vacio)';
+        },
+        fail: () => {
+          this.activeDocContent = 'No se pudo leer este archivo como texto.';
+        }
+      });
+    } catch (_) {
+      this.activeDocContent = 'Error leyendo archivo.';
+    }
+  },
+
+  closeDocReader() {
+    this.activeDocName = '';
+    this.activeDocContent = '';
+  },
+
   clearVoiceChat() {
     this.transcript = '';
     this.answerText = 'Sin respuesta reciente.';
+    this.answerTruncated = false;
+    this.answerHasCode = false;
     this.metaText = '';
     this.saveState();
     vibrator.vibrate({ mode: 'short' });
@@ -1553,6 +1650,15 @@ export default {
 }
 
 .subnav-scroll {
+  width: 100%;
+  height: 46px;
+  margin-bottom: 8px;
+}
+
+.subnav-center {
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
   width: 100%;
   height: 46px;
   margin-bottom: 8px;

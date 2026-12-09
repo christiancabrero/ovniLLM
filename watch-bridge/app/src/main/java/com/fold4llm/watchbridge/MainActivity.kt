@@ -376,9 +376,9 @@ private fun WatchBridgeScreen() {
             "Esferas (${state.installedWatchfaces.size})",
             "Notifs & Maps",
             "Uptime",
-            "Media & Trad",
+            "Archivos",
             "Espejo",
-            "Archivos"
+            "Paquetes"
         )
         Row(
             modifier = Modifier
@@ -912,28 +912,30 @@ private fun WatchBridgeScreen() {
             }
         }
 
-        // Live Protocol Console (always visible below tabs)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(CardSurface)
-                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Text("Consola de protocolo Vela", color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-            if (state.logs.isEmpty()) {
-                Text("Sin eventos todavía.", color = TextMuted, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-            } else {
-                state.logs.take(20).forEach { line ->
-                    Text(
-                        line,
-                        color = if (line.contains("ERROR", true) || line.contains("rechazó", true)) AccentRed else TextMuted,
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace,
-                        lineHeight = 15.sp
-                    )
+        // Live Protocol Console (ONLY visible in Conexión [0] and Paquetes [7])
+        if (activeTab == 0 || activeTab == 7) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CardSurface)
+                    .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text("Consola de protocolo Vela", color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                if (state.logs.isEmpty()) {
+                    Text("Sin eventos todavía.", color = TextMuted, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                } else {
+                    state.logs.take(20).forEach { line ->
+                        Text(
+                            line,
+                            color = if (line.contains("ERROR", true) || line.contains("rechazó", true)) AccentRed else TextMuted,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            lineHeight = 15.sp
+                        )
+                    }
                 }
             }
         }

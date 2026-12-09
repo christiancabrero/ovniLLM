@@ -617,6 +617,18 @@ class WatchBridgeManager(private val context: Context) {
         )
     }
 
+    @Volatile
+    var lastFullAnswer: String = ""
+        private set
+
+    @Volatile
+    var lastCodeBlock: String = ""
+        private set
+
+    @Volatile
+    var lastCodeExt: String = "txt"
+        private set
+
     fun sendFinalResponse(
         id: String,
         question: String,
@@ -624,29 +636,90 @@ class WatchBridgeManager(private val context: Context) {
         tokPerSec: Double,
         sendWatchNotification: Boolean
     ) {
+        val cleanAnswer = answer.trim()
+        lastFullAnswer = cleanAnswer
+
+        // Extract fenced code block if present (```lang\n...\n```)
+        val codeRx = Regex("```([a-zA-Z0-9_+-]*)\\s*\\n([\\s\\S]*?)```")
+        val codeMatch = codeRx.find(cleanAnswer)
+        val hasCode = codeMatch != null
+        if (codeMatch != null) {
+            val lang = codeMatch.groupValues[1].lowercase(Locale.ROOT)
+            lastCodeBlock = codeMatch.groupValues[2].trim()
+            lastCodeExt = when (lang) {
+                "html", "htm" -> "html"
+                "json" -> "json"
+                "csv" -> "csv"
+                "py", "python" -> "py"
+                "js", "javascript" -> "js"
+                "kt", "kotlin" -> "kt"
+                "sh", "bash" -> "sh"
+                else -> "txt"
+            }
+        } else {
+            lastCodeBlock = ""
+            lastCodeExt = "txt"
+        }
+
+        // Detect image / mp3 / text file references in reply context
+        val hasImg = cleanAnswer.contains(".png", true) || cleanAnswer.contains(".jpg", true) || cleanAnswer.contains("[IMAGE:", true)
+        val hasMp3 = cleanAnswer.contains(".mp3", true) || cleanAnswer.contains("[MP3:", true)
+        val hasTextFile = cleanAnswer.length > 650 || cleanAnswer.contains("[FILE:", true)
+
+        // Safe MTU preview (<= 600 chars so Vela interconnect NEVER drops the packet!)
+        val maxPreview = 600
+        val truncated = cleanAnswer.length > maxPreview
+        val preview = if (truncated) cleanAnswer.take(maxPreview) + "..." else cleanAnswer
+
         sendJsonToWatch(
             JSONObject()
                 .put("type", "done")
                 .put("id", id)
-                .put("text", answer)
+                .put("text", preview)
+                .put("truncated", truncated)
+                .put("totalLen", cleanAnswer.length)
+                .put("hasCode", hasCode)
+                .put("codeExt", lastCodeExt)
+                .put("hasImg", hasImg)
+                .put("hasMp3", hasMp3)
+                .put("hasText", hasTextFile)
                 .put("tok_s", String.format(Locale.US, "%.1f", tokPerSec))
         )
         _state.update {
             it.copy(
                 activePhase = "Bridge activo · Respuesta enviada",
-                lastExchange = "Q: ${question.take(48)} → A: ${answer.take(90)}"
+                lastExchange = "Q: ${question.take(48)} → A: ${cleanAnswer.take(90)}"
             )
         }
-        appendLog("[Teléfono -> Reloj] ${answer.length} chars (${String.format(Locale.US, "%.1f", tokPerSec)} tok/s)")
+        appendLog("[Teléfono -> Reloj] ${cleanAnswer.length} chars (preview=${preview.length}, code=$hasCode)")
 
         if (sendWatchNotification) {
-            // Concise text tailored for watch display (Redmi Watch 6 / Gadgetbridge / HyperOS mirror)
-            val watchBody = answer.take(420)
+            val watchBody = cleanAnswer.take(420)
             postWatchAssistantNotification(
-                title = "Fold4 LLM · ${question.take(36)}",
+                title = "ovniLLM · ${question.take(36)}",
                 body = watchBody,
                 isReply = true
             )
+        }
+    }
+
+    fun sendFileViaBridge(fileName: String, kind: String, bytes: ByteArray) {
+        runCatching {
+            val outDir = java.io.File(context.cacheDir, "watch_out").apply { mkdirs() }
+            val f = java.io.File(outDir, fileName)
+            f.writeBytes(bytes)
+            // Also copy to external cache so ovniBridge can read cleanly if needed, or pass bytes directly if < 200KB
+            val intent = Intent("com.fold4llm.watchbridge.SEND_FILE").apply {
+                setPackage("com.fold4llm.watchbridge")
+                putExtra("name", fileName)
+                putExtra("kind", kind)
+                if (bytes.size <= 250_000) {
+                    putExtra("bytes", bytes)
+                } else {
+                    putExtra("path", f.absolutePath)
+                }
+            }
+            context.sendBroadcast(intent)
         }
     }
 

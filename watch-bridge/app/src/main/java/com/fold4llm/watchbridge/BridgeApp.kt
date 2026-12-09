@@ -100,6 +100,10 @@ class BridgeApp : Application() {
                 }
                 true
             }
+            "sys_info_req" -> {
+                velaClient.requestWatchStatus()
+                true
+            }
             "img_sync" -> {
                 val arr = obj.optJSONArray("items")
                 if (arr != null) {

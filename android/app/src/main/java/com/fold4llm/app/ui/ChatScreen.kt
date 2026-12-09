@@ -761,129 +761,17 @@ fun ChatScreen(
             }
         }
 
-        // Compact Agentic Tools bar: Browser Agent (open/search/tabs) + Vision/Gallery Inspector
-        var showBrowserDialog by remember { mutableStateOf(false) }
-        var browserQuery by remember { mutableStateOf("") }
-        var attachedImg by remember { mutableStateOf<com.fold4llm.app.tools.InspectedImage?>(null) }
-        val trackedTabs by com.fold4llm.app.tools.BrowserAgentHelper.tabs.collectAsState()
-        val imgPicker = rememberLauncherForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
-        ) { uri ->
-            if (uri != null) {
-                attachedImg = com.fold4llm.app.tools.ImageInspectorHelper.inspectUri(context, uri)
-            }
-        }
-
-        if (showBrowserDialog) {
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { showBrowserDialog = false },
-                containerColor = SurfaceDark,
-                title = { Text("Agente de Navegador", fontWeight = FontWeight.Bold, color = AccentCyan) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = browserQuery,
-                            onValueChange = { browserQuery = it },
-                            label = { Text("URL o búsqueda web...", fontSize = 12.sp) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
-                                onClick = {
-                                    val q = browserQuery.trim()
-                                    if (q.isNotBlank()) {
-                                        val isUrl = q.startsWith("http") || (q.contains(".") && !q.contains(" "))
-                                        if (isUrl) {
-                                            com.fold4llm.app.tools.BrowserAgentHelper.openUrl(context, q, state.settings.preferredBrowserPkg)
-                                        } else {
-                                            com.fold4llm.app.tools.BrowserAgentHelper.searchWeb(context, q, state.settings.preferredBrowserPkg)
-                                        }
-                                        browserQuery = ""
-                                    }
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Abrir / Buscar", fontSize = 12.sp) }
-                            OutlinedButton(onClick = {
-                                input = if (input.isBlank()) "Resume estas pestañas abiertas:\n${com.fold4llm.app.tools.BrowserAgentHelper.formatTabsSummary()}"
-                                else "$input\n${com.fold4llm.app.tools.BrowserAgentHelper.formatTabsSummary()}"
-                                showBrowserDialog = false
-                            }) { Text("Pasar al LLM", fontSize = 11.sp) }
-                        }
-                        Text("Pestañas abiertas (${trackedTabs.size}):", fontSize = 11.sp, color = TextSecondary)
-                        trackedTabs.take(5).forEach { t ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text("${t.openedAt} · ${t.title}", fontSize = 11.sp, color = AccentEmerald, modifier = Modifier.weight(1f))
-                                TextButton(onClick = {
-                                    com.fold4llm.app.tools.BrowserAgentHelper.openUrl(context, t.url, state.settings.preferredBrowserPkg)
-                                }) { Text("Abrir", fontSize = 10.sp) }
-                            }
-                        }
-                    }
-                },
-                confirmButton = { TextButton(onClick = { showBrowserDialog = false }) { Text("Cerrar") } }
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedButton(
-                onClick = { showBrowserDialog = true },
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                modifier = Modifier.height(30.dp)
-            ) { Text("Web (${trackedTabs.size})", fontSize = 11.sp, color = AccentCyan) }
-            OutlinedButton(
-                onClick = {
-                    val latest = com.fold4llm.app.tools.ImageInspectorHelper.loadLatestGalleryPhoto(context)
-                    if (latest != null) attachedImg = latest
-                },
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                modifier = Modifier.height(30.dp)
-            ) { Text("Última foto", fontSize = 11.sp, color = AccentEmerald) }
-            OutlinedButton(
-                onClick = { imgPicker.launch(arrayOf("image/*")) },
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                modifier = Modifier.height(30.dp)
-            ) { Text("Imagen / Infografía", fontSize = 11.sp, color = AccentEmerald) }
-        }
-
-        attachedImg?.let { img ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 4.dp)
-                    .background(SurfaceDark, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Imagen: ${img.displayName} (${img.width}x${img.height} · ${img.aspectLabel})",
-                    fontSize = 11.sp,
-                    color = AccentEmerald,
-                    modifier = Modifier.weight(1f)
-                )
-                TextButton(onClick = { attachedImg = null }) { Text("X", fontSize = 11.sp, color = AccentRose) }
-            }
-        }
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(SurfaceVariantDark, RoundedCornerShape(12.dp))
-                .padding(6.dp),
+                .padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
                 onClick = { viewModel.clearChat() },
-                enabled = !state.isGenerating && state.messages.isNotEmpty()
+                enabled = !state.isGenerating && state.messages.isNotEmpty(),
+                modifier = Modifier.size(38.dp)
             ) {
                 Icon(Icons.Default.DeleteSweep, contentDescription = "Limpiar chat")
             }
@@ -891,14 +779,19 @@ fun ChatScreen(
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
-                placeholder = { Text("Escribe o dicta un prompt 100% local...", fontSize = 13.sp) },
-                maxLines = 4,
-                modifier = Modifier.weight(1f)
+                placeholder = { Text("Escribe o dicta un prompt 100% local...", fontSize = 12.sp) },
+                maxLines = 3,
+                singleLine = false,
+                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 2.dp)
             )
 
             IconButton(
                 onClick = { launchDictation(fromWatch = false) },
-                enabled = !state.isGenerating && !state.isLoadingModel
+                enabled = !state.isGenerating && !state.isLoadingModel,
+                modifier = Modifier.size(38.dp)
             ) {
                 Icon(
                     imageVector = if (state.voice.isListening) Icons.Default.MicOff else Icons.Default.Mic,
@@ -908,19 +801,21 @@ fun ChatScreen(
             }
 
             if (state.isGenerating) {
-                IconButton(onClick = { viewModel.cancelActiveOperation() }) {
+                IconButton(
+                    onClick = { viewModel.cancelActiveOperation() },
+                    modifier = Modifier.size(38.dp)
+                ) {
                     Icon(Icons.Default.Stop, contentDescription = "Detener", tint = AccentRose)
                 }
             } else {
                 IconButton(
                     onClick = {
-                        val imgCtx = attachedImg?.promptContext
-                        val txt = if (imgCtx != null) "$imgCtx\n${input.ifBlank { "Analiza esta imagen / infografía." }}" else input
+                        val txt = input
                         input = ""
-                        attachedImg = null
                         viewModel.sendChatMessage(txt)
                     },
-                    enabled = isReadyToChat && (input.isNotBlank() || attachedImg != null) && !state.isLoadingModel
+                    enabled = isReadyToChat && input.isNotBlank() && !state.isLoadingModel,
+                    modifier = Modifier.size(38.dp)
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Enviar", tint = AccentCyan)
                 }

@@ -375,6 +375,27 @@ class XiaomiVelaClient(
         val subtype = fields.firstOrNull { it.number == 2 && it.wireType == 0 }?.varint?.toInt() ?: -1
 
         when (type) {
+            2 -> { // Xiaomi System (GET_DEVICE_STATUS -> battery % + charging)
+                val sysBytes = fields.firstOrNull { it.number == 4 && it.wireType == 2 }?.bytes
+                if (sysBytes != null) {
+                    val sysFields = ProtoReader.parse(sysBytes)
+                    val devStatusBytes = sysFields.firstOrNull { it.number == 2 && it.wireType == 2 }?.bytes
+                    if (devStatusBytes != null) {
+                        val dsFields = ProtoReader.parse(devStatusBytes)
+                        val batBytes = dsFields.firstOrNull { it.number == 1 && it.wireType == 2 }?.bytes
+                        if (batBytes != null) {
+                            val bFields = ProtoReader.parse(batBytes)
+                            val cap = bFields.firstOrNull { it.number == 1 }?.varint?.toInt() ?: -1
+                            val chg = (bFields.firstOrNull { it.number == 2 }?.varint?.toInt() ?: 0) == 1
+                            if (cap in 0..100) {
+                                lastBatteryPct = cap
+                                lastBatteryCharging = chg
+                                pushWatchSysInfo()
+                            }
+                        }
+                    }
+                }
+            }
             XiaomiProtoCodec.TYPE_AUTH -> {
                 val authBytes = fields.firstOrNull { it.number == 3 && it.wireType == 2 }?.bytes
                 if (subtype == XiaomiProtoCodec.SUB_AUTH_NONCE && authBytes != null) {
@@ -795,6 +816,30 @@ class XiaomiVelaClient(
                 }
             }
         }
+    }
+
+    @Volatile
+    private var lastBatteryPct: Int = -1
+
+    @Volatile
+    private var lastBatteryCharging: Boolean = false
+
+    fun requestWatchStatus() {
+        if (!crypto.authenticated) return
+        // CMD 2 (SYSTEM), SUB 1 (GET_DEVICE_STATUS): field1=2, field2=1
+        val cmd = byteArrayOf(0x08, 0x02, 0x10, 0x01)
+        sendV2Protobuf(cmd, encrypted = true)
+        if (lastBatteryPct in 0..100) pushWatchSysInfo()
+    }
+
+    private fun pushWatchSysInfo() {
+        if (lastBatteryPct !in 0..100) return
+        val payload = org.json.JSONObject()
+            .put("type", "sys_info")
+            .put("bat", lastBatteryPct)
+            .put("charging", lastBatteryCharging)
+            .toString()
+        sendInterconnectMessage("com.fold4llm.app", payload)
     }
 
     /**

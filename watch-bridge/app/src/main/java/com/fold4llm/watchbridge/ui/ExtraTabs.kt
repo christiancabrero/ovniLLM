@@ -531,6 +531,40 @@ fun MediaAndTranslateTab(authenticated: Boolean) {
                     Text("Archivo MP3", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
             }
+            val docPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri == null) return@rememberLauncherForActivityResult
+                mediaMsg = "Leyendo documento..."
+                ioScope.launch(Dispatchers.IO) {
+                    val bytes = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+                    if (bytes == null || bytes.isEmpty()) {
+                        withContext(Dispatchers.Main) { mediaMsg = "No se pudo leer el archivo." }
+                        return@launch
+                    }
+                    var fname = "doc_${System.currentTimeMillis() % 10000}.txt"
+                    ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                        if (c.moveToFirst()) {
+                            val idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                            if (idx >= 0) fname = c.getString(idx) ?: fname
+                        }
+                    }
+                    val safeName = fname.replace(Regex("[^a-zA-Z0-9._-]"), "_").take(32)
+                    val trimmed = if (bytes.size > 64 * 1024) bytes.copyOf(64 * 1024) else bytes
+                    BridgeApp.instance.velaClient.sendInterconnectFileChunked(BridgeApp.LLM_PACKAGE, "doc", safeName, trimmed)
+                    withContext(Dispatchers.Main) {
+                        mediaMsg = "Enviado a Archivos del reloj: $safeName (${trimmed.size / 1024} KB)"
+                    }
+                }
+            }
+
+            Button(
+                onClick = { docPicker.launch(arrayOf("text/*", "application/json", "application/xml", "*/*")) },
+                enabled = authenticated,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = AccentAmber, contentColor = BgObsidian),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Enviar documento (.txt, .html, .json, .csv)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
             if (mediaMsg.isNotBlank()) {
                 Text(mediaMsg, color = AccentAmber, fontSize = 11.sp)
             }
@@ -562,76 +596,6 @@ fun MediaAndTranslateTab(authenticated: Boolean) {
                             )
                         }
                     }
-                }
-            }
-        }
-
-        // Local LLM Translator Card
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(CardSurface)
-                .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text("Traductor local (vía ovniLLM)", color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                listOf("Inglés", "Español", "Francés", "Alemán", "Italiano", "Portugués", "Japonés").forEach { lang ->
-                    val sel = targetLang == lang
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (sel) AccentEmerald.copy(alpha = 0.2f) else BgObsidian)
-                            .border(1.dp, if (sel) AccentEmerald else CardBorder, RoundedCornerShape(8.dp))
-                            .clickable { targetLang = lang }
-                            .padding(horizontal = 10.dp, vertical = 5.dp)
-                    ) {
-                        Text(lang, color = if (sel) AccentEmerald else TextMuted, fontSize = 11.sp)
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = textToTranslate,
-                onValueChange = { textToTranslate = it },
-                label = { Text("Texto a traducir (100% offline)") },
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AccentEmerald,
-                    unfocusedBorderColor = CardBorder,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary
-                )
-            )
-
-            Button(
-                onClick = {
-                    if (textToTranslate.isNotBlank()) {
-                        BridgeApp.instance.requestLocalTranslation(textToTranslate.trim(), targetLang)
-                    }
-                },
-                enabled = textToTranslate.isNotBlank(),
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = AccentEmerald, contentColor = BgObsidian),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Text("Traducir con LLM local y enviar al reloj", fontWeight = FontWeight.Bold)
-            }
-
-            if (lastTranslation.isNotBlank()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(BgObsidian)
-                        .padding(10.dp)
-                ) {
-                    Text(lastTranslation, color = TextPrimary, fontSize = 13.sp)
                 }
             }
         }

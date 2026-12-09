@@ -584,6 +584,38 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
                 unloadModel()
                 sendModelsListToWatch()
             }
+            "get_full_answer" -> {
+                val full = watchBridge.lastFullAnswer
+                if (full.isNotBlank()) {
+                    viewModelScope.launch(Dispatchers.IO) {
+                        val chunkSize = 550
+                        var idx = 0
+                        var part = 0
+                        while (idx < full.length) {
+                            val end = (idx + chunkSize).coerceAtMost(full.length)
+                            val slice = full.substring(idx, end)
+                            watchBridge.sendJsonToWatch(
+                                org.json.JSONObject()
+                                    .put("type", "answer_chunk")
+                                    .put("part", part)
+                                    .put("text", slice)
+                                    .put("final", end >= full.length)
+                            )
+                            idx = end
+                            part++
+                            kotlinx.coroutines.delay(140L)
+                        }
+                    }
+                }
+            }
+            "get_answer_code" -> {
+                val code = watchBridge.lastCodeBlock.ifBlank { watchBridge.lastFullAnswer }
+                val ext = watchBridge.lastCodeExt.ifBlank { "txt" }
+                if (code.isNotBlank()) {
+                    val fname = "codigo_${System.currentTimeMillis() % 10000}.$ext"
+                    watchBridge.sendFileViaBridge(fname, "doc", code.toByteArray(Charsets.UTF_8))
+                }
+            }
             "bt_rec_send" -> {
                 val pcm = watchBtRecorder.consumeRecordedFloatPcm()
                 if (pcm == null || pcm.isEmpty()) {

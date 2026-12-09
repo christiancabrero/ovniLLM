@@ -34,6 +34,16 @@ class LlmIpcReceiver : BroadcastReceiver() {
                 }
                 BridgeApp.instance.velaClient.sendInterconnectMessage(pkg, payload)
             }
+            "com.fold4llm.watchbridge.SEND_FILE" -> {
+                val name = intent.getStringExtra("name").orEmpty().ifBlank { "archivo.txt" }
+                val kind = intent.getStringExtra("kind").orEmpty().ifBlank { "doc" }
+                val raw = intent.getByteArrayExtra("bytes") ?: intent.getStringExtra("path")?.let { p ->
+                    runCatching { File(p).takeIf { it.exists() }?.readBytes() }.getOrNull()
+                }
+                if (raw != null && raw.isNotEmpty()) {
+                    BridgeApp.instance.velaClient.sendInterconnectFileChunked(BridgeApp.LLM_PACKAGE, kind, name, raw)
+                }
+            }
             "com.fold4llm.watchbridge.ADB_CMD" -> {
                 when (intent.getStringExtra("cmd")) {
                     "connect" -> {

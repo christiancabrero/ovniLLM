@@ -65,6 +65,7 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="com.fold4llm.watchbridge.INTERCONNECT_OUT" />
+                <action android:name="com.fold4llm.watchbridge.SEND_FILE" />
                 <action android:name="com.fold4llm.watchbridge.ADB_CMD" />
             </intent-filter>
         </receiver>
