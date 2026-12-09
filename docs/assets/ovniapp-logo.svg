@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="128" height="128">
-  <rect width="108" height="108" rx="28" fill="#0B1220"/>
-  <rect x="6" y="6" width="96" height="96" rx="24" fill="none" stroke="#10B981" stroke-width="4"/>
-  <path fill="#38BDF8" d="M36,52 C36,37 44,30 54,30 C64,30 72,37 72,52 Z"/>
-  <path fill="#BAE6FD" d="M42,46 C43,39 47,36 53,35 C48,38 46,42 45,46 Z"/>
-  <path fill="#E2E8F0" d="M20,57 C20,48 35,44 54,44 C73,44 88,48 88,57 C88,65 73,70 54,70 C35,70 20,65 20,57 Z"/>
-  <path fill="#94A3B8" d="M25,62 C33,67 43,70 54,70 C65,70 75,67 83,62 C74,65 64,67 54,67 C44,67 34,65 25,62 Z"/>
-  <circle cx="35" cy="56" r="3.8" fill="#10B981"/>
-  <circle cx="54" cy="58" r="3.8" fill="#10B981"/>
-  <circle cx="73" cy="56" r="3.8" fill="#10B981"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="84" height="84">
+  <!-- Circular smartwatch app-launcher icon (ovniAPP .rpk) -->
+  <circle cx="54" cy="54" r="50" fill="#0B1220" stroke="#10B981" stroke-width="4.5"/>
+  <path fill="#38BDF8" d="M36,52 C36,38 44,31 54,31 C64,31 72,38 72,52 Z"/>
+  <path fill="#BAE6FD" d="M42,46 C43,40 47,37 53,36 C48,39 46,42 45,46 Z"/>
+  <path fill="#E2E8F0" d="M22,57 C22,49 36,45 54,45 C72,45 86,49 86,57 C86,65 72,69 54,69 C36,69 22,65 22,57 Z"/>
+  <path fill="#94A3B8" d="M27,61 C35,66 44,69 54,69 C64,69 73,66 81,61 C73,64 64,66 54,66 C44,66 35,64 27,61 Z"/>
+  <circle cx="36" cy="56" r="3.6" fill="#10B981"/>
+  <circle cx="54" cy="58" r="3.6" fill="#10B981"/>
+  <circle cx="72" cy="56" r="3.6" fill="#10B981"/>
 </svg>

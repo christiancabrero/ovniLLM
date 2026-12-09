@@ -1,10 +1,19 @@
-<p align="center">
-  <img src="docs/assets/ovnillm-logo.svg" width="96" alt="ovniLLM Logo" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/assets/ovnibridge-logo.svg" width="96" alt="ovniBridge Logo" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/assets/ovniapp-logo.svg" width="96" alt="ovniAPP Logo" />
-</p>
+<table align="center">
+  <tr>
+    <td align="center" width="170">
+      <img src="docs/assets/ovnillm-logo.svg" width="88" alt="ovniLLM Logo" /><br/>
+      <strong>ovniLLM</strong><br/><sub>App Android LLM</sub>
+    </td>
+    <td align="center" width="170">
+      <img src="docs/assets/ovnibridge-logo.svg" width="88" alt="ovniBridge Logo" /><br/>
+      <strong>ovniBridge</strong><br/><sub>App Android Bridge</sub>
+    </td>
+    <td align="center" width="170">
+      <img src="docs/assets/ovniapp-logo.svg" width="66" alt="ovniAPP Watch Icon" /><br/>
+      <strong>ovniAPP</strong><br/><sub>App Montre .rpk (Circulaire)</sub>
+    </td>
+  </tr>
+</table>
 
 <h1 align="center">ovniLLM · ovniBridge · ovniAPP</h1>
 
@@ -35,6 +44,17 @@
 </p>
 <p align="center">
   <em>ovniAPP (Xiaomi Vela 432×514) : Montre & Système, Clavier QWERTY + Voix (LLM → Preguntar), et vue Réponse complète / Code.</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ovniapp-models.png" width="28%" alt="ovniAPP Models" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-images.png" width="28%" alt="ovniAPP Images" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-mp3.png" width="28%" alt="ovniAPP MP3" />
+</p>
+<p align="center">
+  <em>ovniAPP (432×514) : Sélecteur de modèles GGUF sur montre, Visionneuse d'images HD et Lecteur MP3 avec volume à la couronne.</em>
 </p>
 
 

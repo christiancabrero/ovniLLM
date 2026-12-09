@@ -1,10 +1,19 @@
-<p align="center">
-  <img src="docs/assets/ovnillm-logo.svg" width="96" alt="ovniLLM Logo" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/assets/ovnibridge-logo.svg" width="96" alt="ovniBridge Logo" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/assets/ovniapp-logo.svg" width="96" alt="ovniAPP Logo" />
-</p>
+<table align="center">
+  <tr>
+    <td align="center" width="170">
+      <img src="docs/assets/ovnillm-logo.svg" width="88" alt="ovniLLM Logo" /><br/>
+      <strong>ovniLLM</strong><br/><sub>Android 大模型 App</sub>
+    </td>
+    <td align="center" width="170">
+      <img src="docs/assets/ovnibridge-logo.svg" width="88" alt="ovniBridge Logo" /><br/>
+      <strong>ovniBridge</strong><br/><sub>Android 手表桥接</sub>
+    </td>
+    <td align="center" width="170">
+      <img src="docs/assets/ovniapp-logo.svg" width="66" alt="ovniAPP Watch Icon" /><br/>
+      <strong>ovniAPP</strong><br/><sub>手表 .rpk（圆形图标）</sub>
+    </td>
+  </tr>
+</table>
 
 <h1 align="center">ovniLLM · ovniBridge · ovniAPP</h1>
 
@@ -35,6 +44,17 @@
 </p>
 <p align="center">
   <em>ovniAPP（小米 Vela 432×514）：手表系统与亮度控制、QWERTY 键盘与语音输入、完整回答与代码提取。</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ovniapp-models.png" width="28%" alt="ovniAPP Models" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-images.png" width="28%" alt="ovniAPP Images" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-mp3.png" width="28%" alt="ovniAPP MP3" />
+</p>
+<p align="center">
+  <em>ovniAPP（432×514）：手表端 GGUF 模型切换、高清图片查看与同步、支持表冠调节音量的 MP3 播放器。</em>
 </p>
 
 

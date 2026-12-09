@@ -1,10 +1,19 @@
-<p align="center">
-  <img src="docs/assets/ovnillm-logo.svg" width="96" alt="ovniLLM Logo" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/assets/ovnibridge-logo.svg" width="96" alt="ovniBridge Logo" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/assets/ovniapp-logo.svg" width="96" alt="ovniAPP Logo" />
-</p>
+<table align="center">
+  <tr>
+    <td align="center" width="170">
+      <img src="docs/assets/ovnillm-logo.svg" width="88" alt="ovniLLM Logo" /><br/>
+      <strong>ovniLLM</strong><br/><sub>Android LLM アプリ</sub>
+    </td>
+    <td align="center" width="170">
+      <img src="docs/assets/ovnibridge-logo.svg" width="88" alt="ovniBridge Logo" /><br/>
+      <strong>ovniBridge</strong><br/><sub>Android ブリッジ</sub>
+    </td>
+    <td align="center" width="170">
+      <img src="docs/assets/ovniapp-logo.svg" width="66" alt="ovniAPP Watch Icon" /><br/>
+      <strong>ovniAPP</strong><br/><sub>ウォッチ .rpk（円形アイコン）</sub>
+    </td>
+  </tr>
+</table>
 
 <h1 align="center">ovniLLM · ovniBridge · ovniAPP</h1>
 
@@ -35,6 +44,17 @@
 </p>
 <p align="center">
   <em>ovniAPP（Xiaomi Vela 432×514）：時計・システム設定、QWERTY キーボード＋音声入力、全文表示・コード取得ビュー。</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ovniapp-models.png" width="28%" alt="ovniAPP Models" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-images.png" width="28%" alt="ovniAPP Images" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-mp3.png" width="28%" alt="ovniAPP MP3" />
+</p>
+<p align="center">
+  <em>ovniAPP（432×514）：ウォッチからの GGUF モデル切替、HD 画像ビューアー、クラウン音量対応 MP3 プレーヤー。</em>
 </p>
 
 
