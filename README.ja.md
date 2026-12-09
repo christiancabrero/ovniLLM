@@ -2,6 +2,8 @@
   <img src="docs/assets/ovnillm-logo.svg" width="96" alt="ovniLLM Logo" />
   &nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/assets/ovnibridge-logo.svg" width="96" alt="ovniBridge Logo" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/ovniapp-logo.svg" width="96" alt="ovniAPP Logo" />
 </p>
 
 <h1 align="center">ovniLLM · ovniBridge · ovniAPP</h1>
@@ -23,6 +25,18 @@
 <p align="center">
   <em>左：ovniLLM ローカルチャット、ブラウザエージェント、ギャラリー画像インスペクター。右：翻訳・コード・ビジョン・エージェント・セキュリティ・各ファミリー（Qwen / Gemma / DeepSeek / Nvidia / Unsloth / Jan / Phi）対応の GGUF モデル管理画面。</em>
 </p>
+
+<p align="center">
+  <img src="docs/screenshots/ovniapp-reloj.png" width="28%" alt="ovniAPP Reloj" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-llm-qwerty.png" width="28%" alt="ovniAPP LLM QWERTY" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-llm-resp.png" width="28%" alt="ovniAPP LLM Respuesta" />
+</p>
+<p align="center">
+  <em>ovniAPP（Xiaomi Vela 432×514）：時計・システム設定、QWERTY キーボード＋音声入力、全文表示・コード取得ビュー。</em>
+</p>
+
 
 ## インストール手順
 1. [Releases](../../releases) から **`ovniLLM-v1.0.0.apk`**、**`ovniBridge-v1.0.0.apk`**、**`ovniAPP-v1.0.0.rpk`** をダウンロードします。

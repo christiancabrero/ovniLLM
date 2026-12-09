@@ -2,6 +2,8 @@
   <img src="docs/assets/ovnillm-logo.svg" width="96" alt="ovniLLM Logo" />
   &nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/assets/ovnibridge-logo.svg" width="96" alt="ovniBridge Logo" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/ovniapp-logo.svg" width="96" alt="ovniAPP Logo" />
 </p>
 
 <h1 align="center">ovniLLM · ovniBridge · ovniAPP</h1>
@@ -23,6 +25,18 @@
 <p align="center">
   <em>左：ovniLLM 本地对话、浏览器代理与相册/信息图视觉分析。右：支持按用途（翻译、代码、视觉、Agent、安全）与家族（Qwen、Gemma、DeepSeek、Nvidia、Unsloth、Jan、Phi）筛选的 GGUF 模型管理器。</em>
 </p>
+
+<p align="center">
+  <img src="docs/screenshots/ovniapp-reloj.png" width="28%" alt="ovniAPP Reloj" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-llm-qwerty.png" width="28%" alt="ovniAPP LLM QWERTY" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-llm-resp.png" width="28%" alt="ovniAPP LLM Respuesta" />
+</p>
+<p align="center">
+  <em>ovniAPP（小米 Vela 432×514）：手表系统与亮度控制、QWERTY 键盘与语音输入、完整回答与代码提取。</em>
+</p>
+
 
 ## 快速安装指南
 1. 从 [Releases](../../releases) 下载 **`ovniLLM-v1.0.0.apk`**、**`ovniBridge-v1.0.0.apk`** 和 **`ovniAPP-v1.0.0.rpk`**。

@@ -2,6 +2,8 @@
   <img src="docs/assets/ovnillm-logo.svg" width="96" alt="ovniLLM Logo" />
   &nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/assets/ovnibridge-logo.svg" width="96" alt="ovniBridge Logo" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/ovniapp-logo.svg" width="96" alt="ovniAPP Logo" />
 </p>
 
 <h1 align="center">ovniLLM · ovniBridge · ovniAPP</h1>
@@ -42,6 +44,18 @@
 <p align="center">
   <em>Left: ovniLLM local chat with live RAM/thermal telemetry, Browser Agent (Web/Tabs) and Gallery/Infographic Vision Inspector. Right: Smart GGUF Model Manager with auto-tagged categories (Translation, Coding, Vision, Agent/Web, Cyber/IT, MoE, NPU) and family filters (Qwen, Gemma, DeepSeek, Nvidia, Unsloth, Jan, Phi, Granite, LFM).</em>
 </p>
+
+<p align="center">
+  <img src="docs/screenshots/ovniapp-reloj.png" width="28%" alt="ovniAPP Reloj" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-llm-qwerty.png" width="28%" alt="ovniAPP LLM QWERTY" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-llm-resp.png" width="28%" alt="ovniAPP LLM Respuesta" />
+</p>
+<p align="center">
+  <em>ovniAPP (Xiaomi Vela 432×514): Watch & System controls (Reloj), QWERTY Keyboard + Voice modes (LLM → Preguntar), and Full/Code Reply view (Ver completa / Pedir codigo).</em>
+</p>
+
 
 ---
 

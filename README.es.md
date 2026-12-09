@@ -2,6 +2,8 @@
   <img src="docs/assets/ovnillm-logo.svg" width="96" alt="Logo ovniLLM" />
   &nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/assets/ovnibridge-logo.svg" width="96" alt="Logo ovniBridge" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/ovniapp-logo.svg" width="96" alt="ovniAPP Logo" />
 </p>
 
 <h1 align="center">ovniLLM · ovniBridge · ovniAPP</h1>
@@ -32,6 +34,18 @@
 <p align="center">
   <em>Izquierda: Chat local en ovniLLM con telemetría RAM/térmica, Agente de Navegador (Web/Pestañas) e Inspector de Galería/Infografías. Derecha: Gestor GGUF con etiquetas automáticas (Traducción, Código, Visión, Agente/Web, Cyber/IT, MoE, NPU) y filtros por familia (Qwen, Gemma, DeepSeek, Nvidia, Unsloth, Jan, Phi, Granite, LFM).</em>
 </p>
+
+<p align="center">
+  <img src="docs/screenshots/ovniapp-reloj.png" width="28%" alt="ovniAPP Reloj" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-llm-qwerty.png" width="28%" alt="ovniAPP LLM QWERTY" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-llm-resp.png" width="28%" alt="ovniAPP LLM Respuesta" />
+</p>
+<p align="center">
+  <em>ovniAPP (Xiaomi Vela 432×514): Reloj y Sistema (batería, brillo y toque), Teclado QWERTY y Voz reloj/móvil (LLM → Preguntar), y vista de Respuesta completa / Pedir código.</em>
+</p>
+
 
 ---
 

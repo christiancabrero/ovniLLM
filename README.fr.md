@@ -2,6 +2,8 @@
   <img src="docs/assets/ovnillm-logo.svg" width="96" alt="ovniLLM Logo" />
   &nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/assets/ovnibridge-logo.svg" width="96" alt="ovniBridge Logo" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/ovniapp-logo.svg" width="96" alt="ovniAPP Logo" />
 </p>
 
 <h1 align="center">ovniLLM · ovniBridge · ovniAPP</h1>
@@ -23,6 +25,18 @@
 <p align="center">
   <em>À gauche : Chat local ovniLLM avec Agent Web et Inspecteur d'images/infographies. À droite : Gestionnaire de modèles GGUF avec filtres intelligents (Traduction, Code, Vision, Agent/Web, Cyber/IT, Qwen, Gemma, DeepSeek, Nvidia, Unsloth, Jan, Phi).</em>
 </p>
+
+<p align="center">
+  <img src="docs/screenshots/ovniapp-reloj.png" width="28%" alt="ovniAPP Reloj" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-llm-qwerty.png" width="28%" alt="ovniAPP LLM QWERTY" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ovniapp-llm-resp.png" width="28%" alt="ovniAPP LLM Respuesta" />
+</p>
+<p align="center">
+  <em>ovniAPP (Xiaomi Vela 432×514) : Montre & Système, Clavier QWERTY + Voix (LLM → Preguntar), et vue Réponse complète / Code.</em>
+</p>
+
 
 ## Installation
 1. Téléchargez **`ovniLLM-v1.0.0.apk`**, **`ovniBridge-v1.0.0.apk`** et **`ovniAPP-v1.0.0.rpk`** depuis les [Releases](../../releases).
